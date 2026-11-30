@@ -3,6 +3,13 @@
 
 
 
+
+## 0.3.1
+<sub>2026-11-30</sub>
+
+- [#9](https://github.com/Saeris/valicon/pull/9)  *(patch)* Thanks [@Saeris](https://github.com/Saeris)!
+  Internal cleanup for the `@saeris/configs` 1.7 lint rules, with no behaviour change: helpers are declared before use, sorting and reversing use `toSorted()` and `toReversed()`, and a few local bindings are renamed. The public API and the published type declarations are unchanged.
+
 ## 0.3.0
 <sub>2026-11-30</sub>
 
