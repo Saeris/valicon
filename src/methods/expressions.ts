@@ -160,12 +160,12 @@ function call(callee: CallExpr["callee"], ...args: readonly Expr[]): CallExpr {
 /**
  * Creates a value expression.
  *
- * @param value The JSON value.
+ * @param json The JSON value.
  *
  * @returns The expression.
  */
-function value(value: ValueExpr["value"]): ValueExpr {
-  return { kind: "value", value };
+function value(json: ValueExpr["value"]): ValueExpr {
+  return { kind: "value", value: json };
 }
 
 /**
@@ -256,12 +256,12 @@ function optionalValue(
 /**
  * Creates an array expression of values.
  *
- * @param values The values.
+ * @param items The values.
  *
  * @returns The expression.
  */
-function values(values: ReadonlyArray<number | string>): ArrayExpr {
-  return array(values.map((item) => value(item)));
+function values(items: ReadonlyArray<number | string>): ArrayExpr {
+  return array(items.map((item) => value(item)));
 }
 
 /**
@@ -285,6 +285,7 @@ function refExpr(ref: string, context: Context): Expr {
       return { kind: "local", name, lazy: true };
     }
     if (state !== "done") {
+      // oxlint-disable-next-line no-use-before-define -- mutual recursion: visit() builds the definition, which can reference others through refExpr()
       visit(name, context);
     }
     return { kind: "local", name, lazy: false };
@@ -340,10 +341,10 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       let base: Expr = call("v.number");
       if (def.enum) {
         base = call("v.picklist", values(def.enum));
-      } else if (def.const !== void 0) {
-        base = call("v.literal", value(def.const));
-      } else {
+      } else if (def.const === void 0) {
         actions.push(call("v.integer"));
+      } else {
+        base = call("v.literal", value(def.const));
       }
       if (def.minimum !== void 0) {
         actions.push(call("v.minValue", value(def.minimum)));
@@ -362,6 +363,7 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       );
     }
     case "array": {
+      // oxlint-disable-next-line no-use-before-define -- mutual recursion: arrayExpr() converts its items with typeExpr()
       return arrayExpr(def, context);
     }
     case "blob": {

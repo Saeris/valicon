@@ -80,8 +80,8 @@ export function mockHandle(faker: Faker): string {
   const label = faker.internet
     .username()
     .toLowerCase()
-    .replace(/[^a-z0-9-]/gu, "")
-    .replace(/^-+|-+$/gu, "")
+    .replaceAll(/[^a-z0-9-]/gu, "")
+    .replaceAll(/^-+|-+$/gu, "")
     .slice(0, 63);
   const domain = faker.helpers.arrayElement([
     "bsky.social",
@@ -103,6 +103,17 @@ export function mockAtIdentifier(faker: Faker): string {
 }
 
 /**
+ * Capitalizes the first character of a word.
+ *
+ * @param word The word.
+ *
+ * @returns The capitalized word.
+ */
+function capitalize(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/**
  * Generates a random NSID such as `com.example.feed.post`.
  *
  * @param faker The Faker instance.
@@ -110,12 +121,17 @@ export function mockAtIdentifier(faker: Faker): string {
  * @returns An NSID.
  */
 export function mockNsid(faker: Faker): string {
-  const authority = faker.internet.domainName().split(".").reverse().join(".");
-  const name = `${faker.word.noun()}${capitalize(faker.word.verb())}`.replace(
-    /[^a-zA-Z0-9]/gu,
-    ""
-  );
-  return `${authority}.${faker.word.noun().replace(/[^a-z]/gu, "") || "feed"}.${name}`;
+  const authority = faker.internet
+    .domainName()
+    .split(".")
+    .toReversed()
+    .join(".");
+  const name =
+    `${faker.word.noun()}${capitalize(faker.word.verb())}`.replaceAll(
+      /[^a-zA-Z0-9]/gu,
+      ""
+    );
+  return `${authority}.${faker.word.noun().replaceAll(/[^a-z]/gu, "") || "feed"}.${name}`;
 }
 
 /**
@@ -254,7 +270,7 @@ export function mockBytes(faker: Faker, minLength = 0, maxLength = 64): string {
   for (let index = 0; index < length; index++) {
     binary += String.fromCharCode(faker.number.int({ min: 0, max: 255 }));
   }
-  return btoa(binary).replace(/=+$/u, "");
+  return btoa(binary).replace(/[=]+$/u, "");
 }
 
 /**
@@ -277,17 +293,6 @@ function base64Length(bytes: number): number {
  */
 function decodedLength(characters: number): number {
   return Math.floor((characters * 3) / 4);
-}
-
-/**
- * Capitalizes the first character of a word.
- *
- * @param word The word.
- *
- * @returns The capitalized word.
- */
-function capitalize(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 /**

@@ -10,7 +10,7 @@ export function readLexiconFixtures(): LexiconDoc[] {
   const directory = new URL("./lexicons/", import.meta.url);
   return readdirSync(directory)
     .filter((file) => file.endsWith(".json"))
-    .sort()
+    .toSorted()
     .map(
       (file) =>
         JSON.parse(readFileSync(new URL(file, directory), "utf8")) as LexiconDoc

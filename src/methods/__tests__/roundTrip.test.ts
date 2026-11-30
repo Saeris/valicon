@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { readLexiconFixtures } from "../../__tests__/fixtures/lexicons.js";
 import { resolvePlaceholder } from "../../__tests__/fixtures/samples.js";
 import { syntheticLexicons } from "../../__tests__/fixtures/synthetic.js";

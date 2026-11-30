@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import * as v from "valibot";
 import { Valimock } from "valimock";
 import {
@@ -42,6 +42,14 @@ import {
   mockNsid
 } from "../valimock.js";
 
+const bare = (type: string) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  ({
+    kind: "validation",
+    type,
+    async: false
+  }) as v.GenericValidation<string>;
+
 describe("lexiconMocks", () => {
   const compiled = compileLexicons(readLexiconFixtures(), {
     resolve: resolvePlaceholder
@@ -53,10 +61,12 @@ describe("lexiconMocks", () => {
     onWarn: (warning) => warnings.push(warning)
   }).mock;
 
-  const schemas = Object.entries(compiled).flatMap(([nsid, defs]) =>
+  const schemas = Object.entries(compiled).flatMap(([lexiconId, defs]) =>
     Object.entries(defs).flatMap(
       ([name, definition]): [string, v.GenericSchema][] =>
-        definition.kind === "schema" ? [[`${nsid}#${name}`, definition]] : []
+        definition.kind === "schema"
+          ? [[`${lexiconId}#${name}`, definition]]
+          : []
     )
   );
 
@@ -141,11 +151,11 @@ describe("lexiconMocks", () => {
       "graphic-media",
       "bot"
     ]).toContain(mock(labels));
-    const { image: blob } = mock(image) as {
+    const { image: imageBlob } = mock(image) as {
       image: { mimeType: string; size: number };
     };
-    expect(blob.mimeType).toMatch(/^image\//u);
-    expect(blob.size).toBeLessThanOrEqual(2_000_000);
+    expect(imageBlob.mimeType).toMatch(/^image\//u);
+    expect(imageBlob.size).toBeLessThanOrEqual(2_000_000);
   });
 
   it("should mock every format action", () => {
@@ -236,13 +246,6 @@ describe("lexiconMocks", () => {
   it("should tolerate hand-built actions without a requirement", () => {
     // Valimock dispatches on the action type alone, so a schema built by
     // another tool may carry a Valicon action type without its requirement.
-    const bare = (type: string) =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      ({
-        kind: "validation",
-        type,
-        async: false
-      }) as v.GenericValidation<string>;
     for (const type of ["accept", "min_decoded_bytes", "max_decoded_bytes"]) {
       const value = mock(v.pipe(v.string(), bare(type)));
       expect(value.length).toBeGreaterThan(0);
@@ -293,7 +296,7 @@ describe("lexiconMocks", () => {
 
   it("should leave plain strings to the default generator", () => {
     const value = mock(v.object({ firstName: v.string() }));
-    expect(typeof value.firstName).toBe("string");
+    expect(value.firstName).toBeTypeOf("string");
     expect(value.firstName.length).toBeGreaterThan(0);
   });
 });

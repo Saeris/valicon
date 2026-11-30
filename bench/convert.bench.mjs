@@ -28,8 +28,8 @@ observed(
 observed(
   "to lexicon",
   (i) => toLexicon(compiled[ids[i % ids.length]], { id: ids[i % ids.length] }),
-  { iterations: 3_000 }
+  { iterations: 3000 }
 );
 observed("from lexicon", (i) => fromLexicon(docs[i % docs.length]), {
-  iterations: 3_000
+  iterations: 3000
 });

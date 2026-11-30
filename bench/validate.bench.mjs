@@ -42,7 +42,7 @@ const posts = Array.from({ length: 64 }, (_, index) => {
   const record = {
     $type: "app.bsky.feed.post",
     text: `Post number ${index} ${"🙂".repeat(index % 5)}`,
-    createdAt: new Date(1700000000000 + index * 1000).toISOString()
+    createdAt: new Date(1_700_000_000_000 + index * 1000).toISOString()
   };
   if (index % 2) record.langs = ["en", "pt-BR"].slice(0, (index % 2) + 1);
   if (index % 3) {
@@ -95,7 +95,7 @@ const postView = (seed) => ({
     handle: "alice.test"
   },
   record: posts[seed % posts.length],
-  indexedAt: new Date(1700000000000 + seed).toISOString(),
+  indexedAt: new Date(1_700_000_000_000 + seed).toISOString(),
   likeCount: seed
 });
 const thread = (seed, depth) => ({
@@ -136,7 +136,7 @@ const messages = Array.from({ length: 32 }, (_, index) => {
         }
       ],
       blobs: [],
-      time: new Date(1700000000000 + index).toISOString()
+      time: new Date(1_700_000_000_000 + index).toISOString()
     };
   }
   if (index % 3 === 1) {
@@ -169,7 +169,7 @@ observed("parse post", (i) => check(post, posts[i % posts.length]), {
 observed(
   "parse thread",
   (i) => check(threadViewPost, threads[i % threads.length]),
-  { iterations: 4_000 }
+  { iterations: 4000 }
 );
 observed(
   "parse firehose message",

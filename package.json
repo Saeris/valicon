@@ -61,7 +61,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
-    "@saeris/configs": "^1.6.1",
+    "@saeris/configs": "^1.7.0",
     "@types/node": "^26.6.6",
     "@varlock/bumpy": "^1.19.0",
     "@vitest/coverage-v8": "catalog:",
@@ -73,11 +73,11 @@
     "vitest": "catalog:"
   },
   "resolutions": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
-    "vitest": "5.0.5"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "vitest": "5.1.1"
   },
   "engines": {
     "node": ">=24.0.0"
   },
-  "packageManager": "yarn@4.18.1"
+  "packageManager": "yarn@4.19.0"
 }

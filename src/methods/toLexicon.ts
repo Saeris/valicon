@@ -129,6 +129,7 @@ function handleError(
   config: ToLexiconConfig | undefined
 ): void {
   if (config?.errorMode === "warn") {
+    // oxlint-disable-next-line no-console -- logging to console.warn is what the public errorMode: "warn" option does
     console.warn(message);
   } else if (config?.errorMode !== "ignore") {
     throw new Error(message);
@@ -485,6 +486,30 @@ function reportUnsupportedAction(action: Action, context: Context): void {
 }
 
 /**
+ * Reads known values from a metadata object.
+ *
+ * @param metadata The metadata object.
+ *
+ * @returns The known values, if any.
+ */
+function getKnownValues(metadata: unknown): readonly string[] | null {
+  // Valibot metadata is always an object.
+  /* istanbul ignore else */
+  if (typeof metadata === "object" && metadata !== null) {
+    const lexicon = prop(metadata, "lexicon");
+    if (typeof lexicon === "object" && lexicon !== null) {
+      const knownValues = prop(lexicon, "knownValues");
+      if (Array.isArray(knownValues)) {
+        return knownValues.filter(
+          (value): value is string => typeof value === "string"
+        );
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Converts a string schema to a Lexicon string.
  *
  * @param split The split schema.
@@ -561,30 +586,6 @@ function convertString(
 }
 
 /**
- * Reads known values from a metadata object.
- *
- * @param metadata The metadata object.
- *
- * @returns The known values, if any.
- */
-function getKnownValues(metadata: unknown): readonly string[] | null {
-  // Valibot metadata is always an object.
-  /* istanbul ignore else */
-  if (typeof metadata === "object" && metadata !== null) {
-    const lexicon = prop(metadata, "lexicon");
-    if (typeof lexicon === "object" && lexicon !== null) {
-      const knownValues = prop(lexicon, "knownValues");
-      if (Array.isArray(knownValues)) {
-        return knownValues.filter(
-          (value): value is string => typeof value === "string"
-        );
-      }
-    }
-  }
-  return null;
-}
-
-/**
  * Converts a number schema to a Lexicon integer.
  *
  * @param split The split schema.
@@ -655,6 +656,7 @@ function convertArray(
   // A Valibot array schema always carries an item schema.
   /* istanbul ignore else */
   if (isSchema(item)) {
+    // oxlint-disable-next-line no-use-before-define -- mutual recursion: convertValue() reaches convertArray() again through convertInline()
     const converted = convertValue(item, key, context);
     if (converted.type === "array") {
       handleError("Lexicon arrays cannot be nested.", context.config);
@@ -701,31 +703,6 @@ function withDescription<const TDef extends object>(
   description: string | null
 ): TDef | (TDef & { readonly description: string }) {
   return description === null ? def : { ...def, description };
-}
-
-/**
- * Converts a schema used as a property, array item or body to a Lexicon type.
- *
- * @param schema The schema to convert.
- * @param key The property key, used to name hoisted definitions.
- * @param context The conversion context.
- *
- * @returns The Lexicon type.
- */
-function convertValue(
-  schema: GenericSchema,
-  key: string,
-  context: Context
-): LexObjectProperty {
-  const ref = getDefinitionRef(schema);
-  if (ref !== null) {
-    const { definition, actions } = splitUsage(schema, context);
-    return withDescription(
-      { type: "ref", ref: addReference(definition, ref, context) },
-      getDescription(actions)
-    );
-  }
-  return convertInline(schema, key, context);
 }
 
 /**
@@ -886,6 +863,31 @@ function convertInline(
     context.config
   );
   return { type: "unknown" };
+}
+
+/**
+ * Converts a schema used as a property, array item or body to a Lexicon type.
+ *
+ * @param schema The schema to convert.
+ * @param key The property key, used to name hoisted definitions.
+ * @param context The conversion context.
+ *
+ * @returns The Lexicon type.
+ */
+function convertValue(
+  schema: GenericSchema,
+  key: string,
+  context: Context
+): LexObjectProperty {
+  const ref = getDefinitionRef(schema);
+  if (ref !== null) {
+    const { definition, actions } = splitUsage(schema, context);
+    return withDescription(
+      { type: "ref", ref: addReference(definition, ref, context) },
+      getDescription(actions)
+    );
+  }
+  return convertInline(schema, key, context);
 }
 
 /**
@@ -1102,31 +1104,6 @@ interface BodyInput {
 }
 
 /**
- * Converts an XRPC body to a Lexicon body.
- *
- * @param body The XRPC body.
- * @param key The key used to name hoisted definitions.
- * @param context The conversion context.
- *
- * @returns The Lexicon body.
- */
-function convertBody(
-  body: BodyInput,
-  key: string,
-  context: Context
-): LexXrpcBody {
-  return {
-    ...(typeof body.description === "string"
-      ? { description: body.description }
-      : {}),
-    encoding: body.encoding,
-    ...(body.schema
-      ? { schema: convertBodySchema(body.schema, key, context) }
-      : {})
-  };
-}
-
-/**
  * Converts the schema of an XRPC body or message.
  *
  * @param schema The schema.
@@ -1165,6 +1142,31 @@ function convertBodySchema(
 }
 
 /**
+ * Converts an XRPC body to a Lexicon body.
+ *
+ * @param body The XRPC body.
+ * @param key The key used to name hoisted definitions.
+ * @param context The conversion context.
+ *
+ * @returns The Lexicon body.
+ */
+function convertBody(
+  body: BodyInput,
+  key: string,
+  context: Context
+): LexXrpcBody {
+  return {
+    ...(typeof body.description === "string"
+      ? { description: body.description }
+      : {}),
+    encoding: body.encoding,
+    ...(body.schema
+      ? { schema: convertBodySchema(body.schema, key, context) }
+      : {})
+  };
+}
+
+/**
  * Converts an XRPC definition.
  *
  * @param definition The XRPC definition.
@@ -1185,6 +1187,7 @@ function convertXrpc(
   const errors = definition.errors
     ? { errors: definition.errors.map((error) => ({ ...error })) }
     : {};
+  // oxlint-disable-next-line default-case -- the switch is exhaustive over XrpcDefinition["type"], which the return type enforces; a throwing default would ignore errorMode for malformed input
   switch (definition.type) {
     case "query": {
       return {

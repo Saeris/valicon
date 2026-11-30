@@ -78,7 +78,7 @@ const RESERVED = new Set([
  * @returns The identifier.
  */
 export function toIdentifier(name: string): string {
-  const identifier = name.replace(/[^\w$]/gu, "_");
+  const identifier = name.replaceAll(/[^\w$]/gu, "_");
   return RESERVED.has(identifier) || /^\d/u.test(identifier)
     ? `_${identifier}`
     : identifier;
@@ -96,7 +96,19 @@ export function toImportAlias(nsid: string): string {
     .split(".")
     .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
     .join("")
-    .replace(/[^\w$]/gu, "_");
+    .replaceAll(/[^\w$]/gu, "_");
+}
+
+/**
+ * Checks whether a single line expression fits the line width.
+ *
+ * @param inline The printed expression.
+ * @param indent The indentation depth.
+ *
+ * @returns Whether it fits.
+ */
+function fits(inline: string, indent: number): boolean {
+  return !inline.includes("\n") && inline.length + indent * 2 <= LINE_WIDTH;
 }
 
 /**
@@ -180,18 +192,6 @@ function print(expr: Expr, indent: number): string {
 }
 
 /**
- * Checks whether a single line expression fits the line width.
- *
- * @param inline The printed expression.
- * @param indent The indentation depth.
- *
- * @returns Whether it fits.
- */
-function fits(inline: string, indent: number): boolean {
-  return !inline.includes("\n") && inline.length + indent * 2 <= LINE_WIDTH;
-}
-
-/**
  * Generates TypeScript source code with Valibot schemas from a
  * [Lexicon](https://atproto.com/specs/lexicon) document.
  *
@@ -223,7 +223,7 @@ export function fromLexicon(
     `import * as v from ${JSON.stringify(config?.valibotImport ?? "valibot")};`,
     `import * as lex from ${JSON.stringify(config?.valiconImport ?? "@saeris/valicon")};`
   ];
-  for (const nsid of [...externals].sort()) {
+  for (const nsid of [...externals].toSorted()) {
     lines.push(
       `import * as ${toImportAlias(nsid)} from ${JSON.stringify(resolveImport(nsid))};`
     );

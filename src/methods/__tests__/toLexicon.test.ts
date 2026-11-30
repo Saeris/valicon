@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vite-plus/test";
 import * as v from "valibot";
 import { readLexiconFixture } from "../../__tests__/fixtures/lexicons.js";
 import {
@@ -39,6 +39,13 @@ const strongRef = object("com.atproto.repo.strongRef", {
 const facet = object("app.bsky.richtext.facet", {});
 const selfLabels = object("com.atproto.label.defs#selfLabels", {});
 const embedOption = (name: string) => object(name, {});
+const thing = (entries: v.ObjectEntries) =>
+  record("com.example.thing", entries);
+const params = (entries: v.ObjectEntries) =>
+  query("com.example.q", { parameters: v.object(entries) });
+const bogus = (type: string) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  ({ kind: "validation", type, requirement: Symbol("bogus") }) as never;
 
 describe("toLexicon", () => {
   it("should produce the published app.bsky.feed.post document from hand-written schemas", () => {
@@ -354,8 +361,6 @@ describe("toLexicon", () => {
   });
 
   it("should fail loudly for schemas Lexicon cannot express", () => {
-    const thing = (entries: v.ObjectEntries) =>
-      record("com.example.thing", entries);
     expect(() =>
       toLexicon(thing({ text: v.pipe(v.string(), v.maxLength(10)) }))
     ).toThrow('The "max_length" action counts UTF-16 code units');
@@ -494,8 +499,6 @@ describe("toLexicon", () => {
   });
 
   it("should fail loudly for more schemas Lexicon cannot express", () => {
-    const thing = (entries: v.ObjectEntries) =>
-      record("com.example.thing", entries);
     const cases: [v.ObjectEntries, string][] = [
       [
         { grid: v.array(v.array(v.string())) },
@@ -541,9 +544,6 @@ describe("toLexicon", () => {
     // Another tool could build a schema that reuses Valibot action types
     // with a different requirement shape. Those must be reported rather
     // than silently dropped from the document.
-    const bogus = (type: string) =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      ({ kind: "validation", type, requirement: Symbol("bogus") }) as never;
     const cases: [v.GenericSchema, string][] = [
       [v.string(), "min_bytes"],
       [v.string(), "max_bytes"],
@@ -588,8 +588,6 @@ describe("toLexicon", () => {
   });
 
   it("should fail loudly for XRPC shapes Lexicon cannot express", () => {
-    const params = (entries: v.ObjectEntries) =>
-      query("com.example.q", { parameters: v.object(entries) });
     expect(() => toLexicon(params({ since: v.nullable(v.string()) }))).toThrow(
       "XRPC parameters cannot be nullable."
     );

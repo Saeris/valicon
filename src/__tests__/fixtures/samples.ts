@@ -48,7 +48,7 @@ export const samplePost = {
           $type: "blob",
           ref: { $link: sampleCid("raw", 3) },
           mimeType: "image/png",
-          size: 12345
+          size: 12_345
         },
         alt: "A picture",
         aspectRatio: { width: 4, height: 3 }
