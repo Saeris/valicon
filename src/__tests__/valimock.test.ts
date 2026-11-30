@@ -53,10 +53,12 @@ describe("lexiconMocks", () => {
     onWarn: (warning) => warnings.push(warning)
   }).mock;
 
-  const schemas = Object.entries(compiled).flatMap(([nsid, defs]) =>
+  const schemas = Object.entries(compiled).flatMap(([lexiconId, defs]) =>
     Object.entries(defs).flatMap(
       ([name, definition]): [string, v.GenericSchema][] =>
-        definition.kind === "schema" ? [[`${nsid}#${name}`, definition]] : []
+        definition.kind === "schema"
+          ? [[`${lexiconId}#${name}`, definition]]
+          : []
     )
   );
 
@@ -141,11 +143,11 @@ describe("lexiconMocks", () => {
       "graphic-media",
       "bot"
     ]).toContain(mock(labels));
-    const { image: blob } = mock(image) as {
+    const { image: imageBlob } = mock(image) as {
       image: { mimeType: string; size: number };
     };
-    expect(blob.mimeType).toMatch(/^image\//u);
-    expect(blob.size).toBeLessThanOrEqual(2_000_000);
+    expect(imageBlob.mimeType).toMatch(/^image\//u);
+    expect(imageBlob.size).toBeLessThanOrEqual(2_000_000);
   });
 
   it("should mock every format action", () => {

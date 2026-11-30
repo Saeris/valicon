@@ -332,7 +332,10 @@ export function union<
   // The static type is derived from the options, the runtime schema is not.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return pipe(
-    lazy(() => (built ??= buildUnion(options, closed))),
+    lazy(() => {
+      built ??= buildUnion(options, closed);
+      return built;
+    }),
     metadata({ lexicon: { type: "union", closed } })
   ) as UnionSchema<TOptions, TClosed>;
 }

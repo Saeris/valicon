@@ -245,9 +245,9 @@ export function compileLexicon(
     locals: new Map(),
     resolve:
       config?.resolve ??
-      ((nsid, name): CompiledDefinition => {
+      ((lexiconId, name): CompiledDefinition => {
         throw new Error(
-          `Unresolved reference "${joinLexRef(nsid, name)}" in Lexicon "${doc.id}"`
+          `Unresolved reference "${joinLexRef(lexiconId, name)}" in Lexicon "${doc.id}"`
         );
       })
   };
@@ -282,20 +282,20 @@ export function compileLexicons(
 ): Record<string, Record<string, CompiledDefinition>> {
   const byId = new Map(docs.map((doc) => [doc.id, doc]));
   const compiled: Record<string, Record<string, CompiledDefinition>> = {};
-  const resolve = (nsid: string, name: string): CompiledDefinition => {
-    const doc = byId.get(nsid);
+  const resolve = (lexiconId: string, name: string): CompiledDefinition => {
+    const doc = byId.get(lexiconId);
     if (doc === void 0) {
       if (config?.resolve) {
-        return config.resolve(nsid, name);
+        return config.resolve(lexiconId, name);
       }
-      throw new Error(`Unresolved reference "${joinLexRef(nsid, name)}"`);
+      throw new Error(`Unresolved reference "${joinLexRef(lexiconId, name)}"`);
     }
-    const definition = (compiled[nsid] ??= compileLexicon(doc, {
+    const definition = (compiled[lexiconId] ??= compileLexicon(doc, {
       ...config,
       resolve
     }))[name];
     if (definition === void 0) {
-      throw new Error(`Unresolved reference "${joinLexRef(nsid, name)}"`);
+      throw new Error(`Unresolved reference "${joinLexRef(lexiconId, name)}"`);
     }
     return definition;
   };

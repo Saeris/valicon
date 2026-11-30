@@ -1185,6 +1185,7 @@ function convertXrpc(
   const errors = definition.errors
     ? { errors: definition.errors.map((error) => ({ ...error })) }
     : {};
+  // oxlint-disable-next-line eslint/default-case -- the switch is exhaustive over XrpcDefinition["type"], which the return type enforces; a throwing default would ignore errorMode for malformed input
   switch (definition.type) {
     case "query": {
       return {

@@ -160,12 +160,12 @@ function call(callee: CallExpr["callee"], ...args: readonly Expr[]): CallExpr {
 /**
  * Creates a value expression.
  *
- * @param value The JSON value.
+ * @param json The JSON value.
  *
  * @returns The expression.
  */
-function value(value: ValueExpr["value"]): ValueExpr {
-  return { kind: "value", value };
+function value(json: ValueExpr["value"]): ValueExpr {
+  return { kind: "value", value: json };
 }
 
 /**
@@ -256,12 +256,12 @@ function optionalValue(
 /**
  * Creates an array expression of values.
  *
- * @param values The values.
+ * @param items The values.
  *
  * @returns The expression.
  */
-function values(values: ReadonlyArray<number | string>): ArrayExpr {
-  return array(values.map((item) => value(item)));
+function values(items: ReadonlyArray<number | string>): ArrayExpr {
+  return array(items.map((item) => value(item)));
 }
 
 /**

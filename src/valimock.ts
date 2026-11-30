@@ -111,10 +111,11 @@ export function mockAtIdentifier(faker: Faker): string {
  */
 export function mockNsid(faker: Faker): string {
   const authority = faker.internet.domainName().split(".").reverse().join(".");
-  const name = `${faker.word.noun()}${capitalize(faker.word.verb())}`.replaceAll(
-    /[^a-zA-Z0-9]/gu,
-    ""
-  );
+  const name =
+    `${faker.word.noun()}${capitalize(faker.word.verb())}`.replaceAll(
+      /[^a-zA-Z0-9]/gu,
+      ""
+    );
   return `${authority}.${faker.word.noun().replaceAll(/[^a-z]/gu, "") || "feed"}.${name}`;
 }
 
@@ -254,7 +255,7 @@ export function mockBytes(faker: Faker, minLength = 0, maxLength = 64): string {
   for (let index = 0; index < length; index++) {
     binary += String.fromCharCode(faker.number.int({ min: 0, max: 255 }));
   }
-  return btoa(binary).replace(/=+$/u, "");
+  return btoa(binary).replace(/[=]+$/u, "");
 }
 
 /**
