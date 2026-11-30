@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { TID_REGEX } from "../../regex.js";
 import {
   BASE32_SORTABLE_ALPHABET,

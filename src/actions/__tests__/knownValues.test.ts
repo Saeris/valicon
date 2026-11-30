@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
 import { getLexiconMetadata } from "../../utils/index.js";
 import { id } from "../id.js";

@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import * as v from "valibot";
 import { getTypeName, union } from "../union.js";
 import { object } from "../object.js";

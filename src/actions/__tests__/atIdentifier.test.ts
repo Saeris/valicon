@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
 import { readInteropFixture } from "../../__tests__/fixtures/interop.js";
 import { atIdentifier } from "../atIdentifier.js";
