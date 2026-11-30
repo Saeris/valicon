@@ -120,7 +120,7 @@ function lookup(callee: string): AnyFunction {
       : null;
   /* istanbul ignore next */
   if (typeof fn !== "function") {
-    throw new Error(`Unknown function "${callee}"`);
+    throw new TypeError(`Unknown function "${callee}"`);
   }
   // A function value is always callable.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion

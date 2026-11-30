@@ -78,7 +78,7 @@ const RESERVED = new Set([
  * @returns The identifier.
  */
 export function toIdentifier(name: string): string {
-  const identifier = name.replace(/[^\w$]/gu, "_");
+  const identifier = name.replaceAll(/[^\w$]/gu, "_");
   return RESERVED.has(identifier) || /^\d/u.test(identifier)
     ? `_${identifier}`
     : identifier;
@@ -96,7 +96,7 @@ export function toImportAlias(nsid: string): string {
     .split(".")
     .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
     .join("")
-    .replace(/[^\w$]/gu, "_");
+    .replaceAll(/[^\w$]/gu, "_");
 }
 
 /**

@@ -293,7 +293,7 @@ describe("lexiconMocks", () => {
 
   it("should leave plain strings to the default generator", () => {
     const value = mock(v.object({ firstName: v.string() }));
-    expect(typeof value.firstName).toBe("string");
+    expect(value.firstName).toBeTypeOf("string");
     expect(value.firstName.length).toBeGreaterThan(0);
   });
 });

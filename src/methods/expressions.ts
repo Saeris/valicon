@@ -340,10 +340,10 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       let base: Expr = call("v.number");
       if (def.enum) {
         base = call("v.picklist", values(def.enum));
-      } else if (def.const !== void 0) {
-        base = call("v.literal", value(def.const));
-      } else {
+      } else if (def.const === void 0) {
         actions.push(call("v.integer"));
+      } else {
+        base = call("v.literal", value(def.const));
       }
       if (def.minimum !== void 0) {
         actions.push(call("v.minValue", value(def.minimum)));

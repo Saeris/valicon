@@ -80,8 +80,8 @@ export function mockHandle(faker: Faker): string {
   const label = faker.internet
     .username()
     .toLowerCase()
-    .replace(/[^a-z0-9-]/gu, "")
-    .replace(/^-+|-+$/gu, "")
+    .replaceAll(/[^a-z0-9-]/gu, "")
+    .replaceAll(/^-+|-+$/gu, "")
     .slice(0, 63);
   const domain = faker.helpers.arrayElement([
     "bsky.social",
@@ -111,11 +111,11 @@ export function mockAtIdentifier(faker: Faker): string {
  */
 export function mockNsid(faker: Faker): string {
   const authority = faker.internet.domainName().split(".").reverse().join(".");
-  const name = `${faker.word.noun()}${capitalize(faker.word.verb())}`.replace(
+  const name = `${faker.word.noun()}${capitalize(faker.word.verb())}`.replaceAll(
     /[^a-zA-Z0-9]/gu,
     ""
   );
-  return `${authority}.${faker.word.noun().replace(/[^a-z]/gu, "") || "feed"}.${name}`;
+  return `${authority}.${faker.word.noun().replaceAll(/[^a-z]/gu, "") || "feed"}.${name}`;
 }
 
 /**
