@@ -129,6 +129,7 @@ function handleError(
   config: ToLexiconConfig | undefined
 ): void {
   if (config?.errorMode === "warn") {
+    // oxlint-disable-next-line no-console -- logging to console.warn is what the public errorMode: "warn" option does
     console.warn(message);
   } else if (config?.errorMode !== "ignore") {
     throw new Error(message);
