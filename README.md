@@ -65,7 +65,8 @@ v.parse(follow, {
 | `nsid()`         | `nsid`          | A namespaced identifier such as `app.bsky.feed.post`            |
 | `tid()`          | `tid`           | A 13 character timestamp identifier                             |
 | `recordKey()`    | `record-key`    | A record key                                                    |
-| `atUri()`        | `at-uri`        | `at://` URIs in the restricted Lexicon form                     |
+| `atUri()`        | `at-uri`        | `at://` and `at:space/` URIs in the restricted Lexicon form     |
+| `spaceRef()`     | `space-ref`     | A space ref such as `at:space/DID/SPACE-TYPE/KEY`               |
 | `cid()`          | `cid`           | CIDs allowed by the atproto data model (CIDv1, base32, sha-256) |
 | `datetime()`     | `datetime`      | RFC 3339 and ISO 8601 timestamps with a timezone                |
 | `language()`     | `language`      | Well-formed BCP 47 language tags                                |
@@ -75,6 +76,8 @@ v.parse(follow, {
 | `id()`           |                 | Nothing. Names a non-object definition so it can be referenced  |
 
 The underlying regexes are exported too (`DID_REGEX`, `HANDLE_REGEX`, ...), as is `parseAtUri()`.
+
+`atUri()` and `spaceRef()` follow the [atproto Spaces](https://atproto.how/atproto-spaces-field-guide/3-addressing) alpha, which addresses permissioned data with `at:space/` URIs: `at:space/AUTHORITY/SPACE-TYPE/KEY` names a space, and `/AUTHOR/COLLECTION/RKEY` after it names a record within the space. An `at-uri` field accepts both forms, as it does in the alpha's own packages, while `spaceRef()` only accepts a space. `parseAtUri()` returns `spaceType` and `skey` for a space URI, and `authorDid`, `collection` and `rkey` when it names a record. Spaces are an alpha feature of atproto, so this may change with it.
 
 Lexicon types that have no Valibot equivalent are schemas:
 
@@ -89,7 +92,11 @@ Lexicon types that have no Valibot equivalent are schemas:
 | `object()`  | `object`     | A named object definition: `object("nsid#name", entries)` adds the optional `$type` |
 | `record()`  | `record`     | A record definition: `record("nsid", entries, { key })` requires `$type`            |
 
+A blob's `ref` must be a CID with the raw codec (`bafkrei...`), as atproto's own blob validation requires. A dag-cbor CID (`bafyrei...`) addresses a record or a commit.
+
 `query()`, `procedure()` and `subscription()` describe XRPC endpoints. They are plain descriptors holding the `parameters`, `input`, `output` and `message` schemas you validate requests and responses with.
+
+`space()` describes a space type declaration from the Spaces alpha the same way: `space("com.example.forum", { key: "any", collections: ["com.example.post"] })` names a kind of space and the record collections recommended for it, and `toLexicon()` turns it into a `space` definition. Only `collections` is required, as in the alpha's `@atproto/lexicon`, although the field guide describes `key` as required too.
 
 ### Describing records and generating Lexicons
 
@@ -136,7 +143,7 @@ A few Lexicon rules to keep in mind, all of which `toLexicon()` enforces with a 
 
 ### Generating schemas from existing Lexicons
 
-`fromLexicon()` emits a TypeScript module per Lexicon document, with one exported constant per definition:
+`fromLexicon()` emits a TypeScript module per Lexicon document, with one exported constant per definition, including the `space` definitions and `space-ref` format of the Spaces alpha:
 
 ```ts
 import { readFileSync, writeFileSync } from "node:fs";
@@ -174,7 +181,7 @@ mock.mock(post);
 // { $type: "app.bsky.feed.post", text: "...", createdAt: "2024-...", reply: { root: { uri: "at://did:plc:...", cid: "bafyrei..." } } }
 ```
 
-DIDs, handles, TIDs, CIDs, AT URIs and timestamps come out looking real, `knownValues` and `accept` lists are honored, and unions always produce one of their declared variants. `lexiconMocks` is a set of Valimock options (`stringActions`, `stringFormats` and a `lazy` custom mock), so it spreads alongside your own; the generators (`mockDid()`, `mockHandle()`, `mockTid()`, ...) are exported for direct use. Requires Valimock 1.7.1 or newer.
+DIDs, handles, TIDs, CIDs (with the raw codec for blob refs), AT URIs, space refs and timestamps come out looking real, `knownValues` and `accept` lists are honored, and unions always produce one of their declared variants. `lexiconMocks` is a set of Valimock options (`stringActions`, `stringFormats` and a `lazy` custom mock), so it spreads alongside your own; the generators (`mockDid()`, `mockHandle()`, `mockTid()`, ...) are exported for direct use. Requires Valimock 1.7.1 or newer.
 
 ## 🎛 Configuration
 

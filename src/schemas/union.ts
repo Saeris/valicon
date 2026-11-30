@@ -12,7 +12,6 @@ import {
   pipe,
   type SchemaWithPipe,
   string,
-  union as unionSchema,
   variant,
   type VariantOptions
 } from "valibot";
@@ -204,6 +203,12 @@ export function getUnionOptions(schema: object): readonly UnionOption[] {
     }
     const options = "options" in current ? current.options : null;
     if (current.type === "variant" && Array.isArray(options)) {
+      const [first]: unknown[] = options;
+      // An open union nests the declared options in a variant of their own, ahead of the fallback for unknown types.
+      if (isSchemaLike(first) && first.type === "variant") {
+        current = first;
+        continue;
+      }
       return options.filter(
         (option): option is UnionOption =>
           isSchemaLike(option) &&
@@ -222,8 +227,6 @@ export function getUnionOptions(schema: object): readonly UnionOption[] {
       current = current.getter(null);
     } else if ("pipe" in current && Array.isArray(current.pipe)) {
       [current] = current.pipe;
-    } else if (current.type === "union" && Array.isArray(options)) {
-      [current] = options;
     } else {
       return [];
     }
@@ -231,14 +234,19 @@ export function getUnionOptions(schema: object): readonly UnionOption[] {
 }
 
 /**
- * Checks whether a value is an object with a `$type` field.
+ * Checks whether a value is an object with a string `$type` field. The key alone is not enough: `{ $type: undefined }` has it, and the options' optional `$type` literal accepts it.
  *
  * @param input The value to check.
  *
- * @returns Whether it has a `$type` field.
+ * @returns Whether it has a string `$type` field.
  */
 function hasType(input: unknown): boolean {
-  return typeof input === "object" && input !== null && "$type" in input;
+  return (
+    typeof input === "object" &&
+    input !== null &&
+    "$type" in input &&
+    typeof input.$type === "string"
+  );
 }
 
 /**
@@ -263,22 +271,30 @@ function buildUnion(
     }
     return name;
   });
-  const known: GenericSchema = pipe(
+  const known = variant(
+    "$type",
     // The options are validated to carry a `$type` entry above.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    variant("$type", resolved as unknown as VariantOptions<"$type">),
-    check(hasType, "Invalid union: Expected an object with a $type field")
+    resolved as unknown as VariantOptions<"$type">
+  );
+  const typed = check(
+    hasType,
+    "Invalid union: Expected an object with a $type field"
   );
   if (closed) {
-    return known;
+    return pipe(known, typed);
   }
   if (names.length === 0) {
     return looseObject({ $type: string() });
   }
-  return unionSchema([
-    known,
-    looseObject({ $type: pipe(string(), notValues(names)) })
-  ]);
+  // Open unions dispatch on `$type` too, with a fallback for unknown types after the declared options. A `v.union()` of the two would run both and report the fallback's `$type` issue whenever a known variant is missing a field, because Valibot prefers a typed failure over an untyped one.
+  return pipe(
+    variant("$type", [
+      known,
+      looseObject({ $type: pipe(string(), notValues(names)) })
+    ]),
+    typed
+  );
 }
 
 /**

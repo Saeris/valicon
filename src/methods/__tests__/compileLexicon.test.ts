@@ -9,6 +9,7 @@ import {
   sampleCid,
   samplePost
 } from "../../__tests__/fixtures/samples.js";
+import { box, pointer } from "../../__tests__/fixtures/synthetic.js";
 import type { LexiconDoc } from "../../types/index.js";
 import { compileLexicon, compileLexicons } from "../compileLexicon.js";
 
@@ -141,6 +142,64 @@ describe("compileLexicon", () => {
         prev: { $link: sampleCid("dag-cbor") }
       }).success
     ).toBe(true);
+  });
+
+  it("should compile space type declarations into descriptors", () => {
+    // A space type declaration names a kind of permissioned space and the collections recommended for it. It describes no data, so like an XRPC endpoint it compiles to a descriptor, and a set of documents that includes one must still compile.
+    const item: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.item",
+      defs: {
+        main: {
+          type: "record",
+          key: "tid",
+          record: { type: "object", properties: {} }
+        }
+      }
+    };
+    const spaces = compileLexicons([box, item]);
+    expect(spaces["com.example.box"]!.main).toStrictEqual({
+      kind: "definition",
+      type: "space",
+      id: "com.example.box",
+      description: "A shared box of items.",
+      key: "any",
+      title: "Box",
+      "title:lang": { de: "Kiste", "pt-BR": "Caixa" },
+      collections: ["com.example.item", "org.example.note"]
+    });
+    expect(spaces["com.example.item"]!.main!.kind).toBe("schema");
+    // The alpha's `@atproto/lexicon` only requires `collections`, so a declaration without a key compiles too.
+    expect(
+      compileLexicon({
+        lexicon: 1,
+        id: "com.example.bare",
+        defs: { main: { type: "space", collections: [] } }
+      }).main
+    ).toStrictEqual({
+      kind: "definition",
+      type: "space",
+      id: "com.example.bare",
+      collections: []
+    });
+  });
+
+  it("should validate space references", () => {
+    // `space-ref` names a space, `at:space/{authority}/{type}/{key}`, never a record within one. A record URI belongs in an `at-uri` field, which accepts both.
+    const { main } = compileLexicon(pointer);
+    if (main?.kind !== "schema") {
+      throw new Error("expected a schema");
+    }
+    const space = "at:space/did:example:bob/com.example.box/default";
+    const record = `${space}/did:example:alice/com.example.item/3jzfcijpj2z2a`;
+    expect(v.safeParse(main, { space, item: record }).success).toBe(true);
+    expect(v.safeParse(main, { space, item: space }).success).toBe(true);
+    expect(v.safeParse(main, { space: record }).success).toBe(false);
+    expect(
+      v.safeParse(main, {
+        space: "at://did:example:bob/com.example.box/default"
+      }).success
+    ).toBe(false);
   });
 
   it("should fail lazily for unresolved references", () => {

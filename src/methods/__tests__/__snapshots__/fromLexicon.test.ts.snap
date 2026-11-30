@@ -593,3 +593,21 @@ export const main = lex.subscription("com.atproto.sync.subscribeRepos", {
 });
 "
 `;
+
+exports[`fromLexicon > should generate space type declarations and space references 1`] = `
+"// Generated from the com.example.box Lexicon by Valicon. Do not edit.
+import * as v from "valibot";
+import * as lex from "@saeris/valicon";
+
+/**
+ * A shared box of items.
+ */
+export const main = lex.space("com.example.box", {
+  description: "A shared box of items.",
+  key: "any",
+  title: "Box",
+  "title:lang": { de: "Kiste", "pt-BR": "Caixa" },
+  collections: ["com.example.item", "org.example.note"]
+});
+"
+`;

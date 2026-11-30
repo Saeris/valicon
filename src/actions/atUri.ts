@@ -82,6 +82,8 @@ function isAtUri(input: string): boolean {
  * The authority is a DID or handle, the collection an NSID and the record key
  * a valid record key. This is the Lexicon `at-uri` string format.
  *
+ * Like the atproto Spaces alpha, this also accepts space URIs, which address permissioned data: `at:space/AUTHORITY/SPACE-TYPE/SKEY` names a space, and `at:space/AUTHORITY/SPACE-TYPE/SKEY/AUTHOR/COLLECTION/RKEY` a record within it. The authority and the author must be DIDs. Use `spaceRef()` for a field that may only name a space.
+ *
  * Hint: This action validates the restricted form used in Lexicons, which
  * forbids query strings and trailing slashes. A `#/...` JSON Pointer fragment
  * is allowed. Use `parseAtUri()` to extract the parts.
@@ -99,6 +101,8 @@ export function atUri<TInput extends string>(): AtUriAction<TInput, undefined>;
  * `at://did:plc:ewvi7nxzyoun6zhxrhs64oiz/app.bsky.feed.post/3jzfcijpj2z2a`.
  * The authority is a DID or handle, the collection an NSID and the record key
  * a valid record key. This is the Lexicon `at-uri` string format.
+ *
+ * Like the atproto Spaces alpha, this also accepts space URIs, which address permissioned data: `at:space/AUTHORITY/SPACE-TYPE/SKEY` names a space, and `at:space/AUTHORITY/SPACE-TYPE/SKEY/AUTHOR/COLLECTION/RKEY` a record within it. The authority and the author must be DIDs. Use `spaceRef()` for a field that may only name a space.
  *
  * Hint: This action validates the restricted form used in Lexicons, which
  * forbids query strings and trailing slashes. A `#/...` JSON Pointer fragment

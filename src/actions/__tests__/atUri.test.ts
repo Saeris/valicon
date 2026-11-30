@@ -50,4 +50,49 @@ describe("atUri", () => {
     // Query strings are reserved for future use and not allowed in records.
     expect(parseAtUri("at://alice.test/app.bsky.feed.post?x=1")).toBeNull();
   });
+
+  describe("space URIs", () => {
+    // The atproto Spaces alpha addresses permissioned data as `at:space/{authority}/{type}/{key}[/{author}/{collection}/{rkey}]`, and its `at-uri` format accepts these alongside `at://` URIs. Lexicons already rely on that, so rejecting them fails records the reference implementation accepts.
+    const space = "at:space/did:example:bob/com.example.box/default";
+    const record = `${space}/did:example:alice/com.example.item/3jzfcijpj2z2a`;
+
+    it.each([
+      space,
+      record,
+      `${record}#/text`,
+      "at:space/did:plc:ewvi7nxzyoun6zhxrhs64oiz/com.example.box/a.b_c:d~e-f",
+      `at:space/did:example:bob/com.example.box/${"k".repeat(512)}`
+    ])("should accept %s", (value) => {
+      expect(v.safeParse(schema, value).success).toBe(true);
+    });
+
+    it.each([
+      // Space membership is keyed on DIDs, so neither the authority nor the author may be a handle.
+      "at:space/bob.test/com.example.box/default",
+      `${space}/alice.test/com.example.item/3jzfcijpj2z2a`,
+      // The space type and the collection are NSIDs.
+      "at:space/did:example:bob/box/default",
+      `${space}/did:example:alice/item/3jzfcijpj2z2a`,
+      // A space key follows the record key rules.
+      "at:space/did:example:bob/com.example.box/.",
+      "at:space/did:example:bob/com.example.box/..",
+      "at:space/did:example:bob/com.example.box/a*b",
+      `at:space/did:example:bob/com.example.box/${"k".repeat(513)}`,
+      `${space}/did:example:alice/com.example.item/..`,
+      // A record path is all three of author, collection and record key, or nothing.
+      "at:space/did:example:bob/com.example.box",
+      `${space}/did:example:alice`,
+      `${space}/did:example:alice/com.example.item`,
+      `${record}/extra`,
+      // The restrictions of the Lexicon form apply here too.
+      `${space}/`,
+      `${space}?x=1`,
+      `${space}#text`,
+      `${space}#/%E0`,
+      // The spaces alpha form, which the alpha itself only accepts outside strict validation.
+      "at://did:example:bob/space/com.example.box/default"
+    ])("should reject %s", (value) => {
+      expect(v.safeParse(schema, value).success).toBe(false);
+    });
+  });
 });

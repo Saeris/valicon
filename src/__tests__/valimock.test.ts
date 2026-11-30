@@ -14,13 +14,17 @@ import {
   language,
   nsid,
   recordKey,
+  spaceRef,
   tid,
   uri
 } from "../actions/index.js";
 import { readLexiconFixtures } from "./fixtures/lexicons.js";
 import { resolvePlaceholder } from "./fixtures/samples.js";
 import { compileLexicons } from "../methods/compileLexicon.js";
+import { blob } from "../schemas/blob.js";
 import { bytes } from "../schemas/bytes.js";
+import { cidLink } from "../schemas/cidLink.js";
+import { object } from "../schemas/object.js";
 import {
   CID_REGEX,
   DATETIME_REGEX,
@@ -157,6 +161,7 @@ describe("lexiconMocks", () => {
       language,
       nsid,
       recordKey,
+      spaceRef,
       tid,
       uri
     };
@@ -180,6 +185,25 @@ describe("lexiconMocks", () => {
     // Groups Valicon has no examples for still get a type of the right kind.
     expect(mockMimeType(faker, ["font/*"])).toMatch(/^font\/\S+$/u);
     expect(mockMimeType(faker, ["application/json"])).toBe("application/json");
+  });
+
+  it("should mock blob refs with the raw codec", () => {
+    // A blob's ref is a raw CID (`bafkrei...`) and atproto rejects a dag-cbor one, so a blob mock with a `bafyrei...` ref is not a blob a PDS would accept. Plain CID links still address records and commits, which are dag-cbor.
+    for (let seed = 1; seed <= 20; seed++) {
+      const instance = new Valimock({ ...lexiconMocks, seed });
+      expect(instance.mock(blob()).ref.$link).toMatch(/^bafkrei/u);
+      expect(instance.mock(cidLink()).$link).toMatch(/^bafyrei/u);
+    }
+  });
+
+  it("should give every mocked union member its $type", () => {
+    // A member's own `$type` entry is optional, and Valimock leaves optional entries out about half the time. That must not erase the `$type` the union picked, because a union member without one is not valid data.
+    const embed = union([object("com.example.a", {})]);
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(
+        new Valimock({ ...lexiconMocks, seed }).mock(embed)
+      ).toHaveProperty("$type", "com.example.a");
+    }
   });
 
   it("should generate CIDs for both atproto codecs", () => {

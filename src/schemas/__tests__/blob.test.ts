@@ -44,6 +44,14 @@ describe("blob", () => {
     );
   });
 
+  it("should reject a ref that is not a raw CID", () => {
+    // A blob's content is raw bytes, so its ref is a CID with the raw codec (`bafkrei...`). A dag-cbor CID (`bafyrei...`) addresses a record or a commit, and atproto's own blob validation rejects it as a blob ref, so accepting it here would let through data a PDS refuses.
+    expect(
+      v.safeParse(blob(), { ...avatar, ref: { $link: sampleCid("dag-cbor") } })
+        .success
+    ).toBe(false);
+  });
+
   it("should carry the options as Lexicon metadata", () => {
     expect(
       getLexiconMetadata(blob({ accept: ["image/*"], maxSize: 2_000_000 }))

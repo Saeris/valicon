@@ -1,5 +1,5 @@
 import type { GenericSchema } from "valibot";
-import type { XrpcDefinition } from "../definitions/index.js";
+import type { SpaceDefinition, XrpcDefinition } from "../definitions/index.js";
 import {
   getTypeName,
   getUnionOptions,
@@ -12,6 +12,7 @@ import type {
   LexObject,
   LexObjectProperty,
   LexRefUnion,
+  LexSpace,
   LexStringFormat,
   LexUserType,
   LexXrpcBody,
@@ -31,9 +32,12 @@ import {
 } from "../utils/index.js";
 
 /**
- * Lexicon definition type. A Valibot schema or an XRPC definition.
+ * Lexicon definition type. A Valibot schema, an XRPC definition or a space definition.
  */
-export type LexiconDefinition = GenericSchema | XrpcDefinition;
+export type LexiconDefinition =
+  | GenericSchema
+  | SpaceDefinition
+  | XrpcDefinition;
 
 /**
  * To Lexicon input type. A single primary definition (used as `main`) or a
@@ -109,6 +113,7 @@ const FORMATS: Readonly<Record<string, LexStringFormat>> = {
   language: "language",
   nsid: "nsid",
   record_key: "record-key",
+  space_ref: "space-ref",
   tid: "tid",
   uri: "uri"
 };
@@ -144,13 +149,15 @@ function prop(value: object, key: string): unknown {
 }
 
 /**
- * Checks whether a value is an XRPC definition.
+ * Checks whether a value is an XRPC or space definition.
  *
  * @param value The value to check.
  *
- * @returns Whether it is an XRPC definition.
+ * @returns Whether it is a definition.
  */
-function isDefinition(value: unknown): value is XrpcDefinition {
+function isDefinition(
+  value: unknown
+): value is SpaceDefinition | XrpcDefinition {
   return (
     typeof value === "object" &&
     value !== null &&
@@ -1232,6 +1239,25 @@ function convertXrpc(
 }
 
 /**
+ * Converts a space definition.
+ *
+ * @param definition The space definition.
+ *
+ * @returns The Lexicon space.
+ */
+function convertSpace(definition: SpaceDefinition): LexSpace {
+  const titles = definition["title:lang"];
+  return {
+    type: "space",
+    ...(definition.description ? { description: definition.description } : {}),
+    ...(definition.key ? { key: definition.key } : {}),
+    ...(definition.title ? { title: definition.title } : {}),
+    ...(titles ? { "title:lang": { ...titles } } : {}),
+    collections: [...definition.collections]
+  };
+}
+
+/**
  * Converts a named definition.
  *
  * @param definition The definition.
@@ -1246,7 +1272,9 @@ function convertDefinition(
   context: Context
 ): LexUserType {
   if (isDefinition(definition)) {
-    return convertXrpc(definition, context);
+    return definition.type === "space"
+      ? convertSpace(definition)
+      : convertXrpc(definition, context);
   }
   const metadata = getLexiconMetadata(definition);
   const deep = splitDeep(definition);
@@ -1323,12 +1351,12 @@ function inferId(
  * Converts Valibot schemas to a [Lexicon](https://atproto.com/specs/lexicon)
  * document.
  *
- * Pass a single primary definition (a `record()`, `query()`, `procedure()`
- * or `subscription()`) to use it as `main`, or a map of definition names to
- * schemas for documents with several definitions. Any object schema that
- * declares a `$type` literal in the namespace of this document is discovered
- * and added to `defs` automatically; anonymous nested objects are hoisted
- * into definitions named after their property key.
+ * Pass a single primary definition (a `record()`, `query()`, `procedure()`,
+ * `subscription()` or `space()`) to use it as `main`, or a map of definition
+ * names to schemas for documents with several definitions. Any object schema
+ * that declares a `$type` literal in the namespace of this document is
+ * discovered and added to `defs` automatically; anonymous nested objects are
+ * hoisted into definitions named after their property key.
  *
  * Hint: Lexicon string length limits count UTF-8 bytes, so use `v.maxBytes()`
  * and `v.maxGraphemes()` rather than `v.maxLength()`. Integers need

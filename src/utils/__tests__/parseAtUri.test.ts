@@ -17,6 +17,30 @@ describe("parseAtUri", () => {
     });
   });
 
+  it("should split a space URI into its parts", () => {
+    // `authority` is the space's authority, as in the alpha's `@atproto/syntax`. The record parts keep the names they have in an `at://` URI, so code reading `collection` and `rkey` works for both forms.
+    expect(
+      parseAtUri("at:space/did:example:bob/com.example.box/default")
+    ).toStrictEqual({
+      authority: "did:example:bob",
+      spaceType: "com.example.box",
+      skey: "default"
+    });
+    expect(
+      parseAtUri(
+        "at:space/did:example:bob/com.example.box/default/did:example:alice/com.example.item/3jzfcijpj2z2a#/a%20b"
+      )
+    ).toStrictEqual({
+      authority: "did:example:bob",
+      spaceType: "com.example.box",
+      skey: "default",
+      authorDid: "did:example:alice",
+      collection: "com.example.item",
+      rkey: "3jzfcijpj2z2a",
+      fragment: "/a b"
+    });
+  });
+
   it("should decode fragments and reject malformed escapes", () => {
     const base = "at://alice.bsky.social/app.bsky.feed.post/3jzfcijpj2z2a";
     expect(parseAtUri(`${base}#/a%20b`)?.fragment).toBe("/a b");

@@ -13,5 +13,6 @@ export * from "./knownValues.js";
 export * from "./language.js";
 export * from "./nsid.js";
 export * from "./recordKey.js";
+export * from "./spaceRef.js";
 export * from "./tid.js";
 export * from "./uri.js";
