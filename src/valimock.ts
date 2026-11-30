@@ -121,7 +121,11 @@ function capitalize(word: string): string {
  * @returns An NSID.
  */
 export function mockNsid(faker: Faker): string {
-  const authority = faker.internet.domainName().split(".").reverse().join(".");
+  const authority = faker.internet
+    .domainName()
+    .split(".")
+    .toReversed()
+    .join(".");
   const name =
     `${faker.word.noun()}${capitalize(faker.word.verb())}`.replaceAll(
       /[^a-zA-Z0-9]/gu,

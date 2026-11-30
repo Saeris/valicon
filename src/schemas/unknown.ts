@@ -13,6 +13,7 @@ import type { UnknownLexiconMetadata } from "../types/index.js";
  */
 export type UnknownSchema = SchemaWithPipe<
   readonly [
+    // oxlint-disable-next-line typescript/no-generated-empty-object-type -- unknown() is looseObject({}): the entries are empty on purpose, and this type is part of the published declarations
     LooseObjectSchema<Record<never, never>, undefined>,
     MetadataAction<
       Record<string, unknown>,

@@ -47,7 +47,7 @@ describe("base32", () => {
     const earlier = encodeTid(1_700_000_000_000_000, 5);
     const later = encodeTid(1_700_000_000_000_001, 5);
     expect(earlier).toMatch(TID_REGEX);
-    expect([later, earlier].sort()).toStrictEqual([earlier, later]);
+    expect([later, earlier].toSorted()).toStrictEqual([earlier, later]);
     // The clock id occupies the low ten bits and is masked, not carried.
     expect(encodeTid(0, 1024)).toBe(encodeTid(0, 0));
     expect(encodeTid(0, 0)).toBe("2222222222222");

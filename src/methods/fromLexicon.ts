@@ -223,7 +223,7 @@ export function fromLexicon(
     `import * as v from ${JSON.stringify(config?.valibotImport ?? "valibot")};`,
     `import * as lex from ${JSON.stringify(config?.valiconImport ?? "@saeris/valicon")};`
   ];
-  for (const nsid of [...externals].sort()) {
+  for (const nsid of [...externals].toSorted()) {
     lines.push(
       `import * as ${toImportAlias(nsid)} from ${JSON.stringify(resolveImport(nsid))};`
     );
