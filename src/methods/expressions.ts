@@ -285,6 +285,7 @@ function refExpr(ref: string, context: Context): Expr {
       return { kind: "local", name, lazy: true };
     }
     if (state !== "done") {
+      // oxlint-disable-next-line no-use-before-define -- mutual recursion: visit() builds the definition, which can reference others through refExpr()
       visit(name, context);
     }
     return { kind: "local", name, lazy: false };
@@ -362,6 +363,7 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       );
     }
     case "array": {
+      // oxlint-disable-next-line no-use-before-define -- mutual recursion: arrayExpr() converts its items with typeExpr()
       return arrayExpr(def, context);
     }
     case "blob": {

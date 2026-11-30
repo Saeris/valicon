@@ -100,6 +100,18 @@ export function toImportAlias(nsid: string): string {
 }
 
 /**
+ * Checks whether a single line expression fits the line width.
+ *
+ * @param inline The printed expression.
+ * @param indent The indentation depth.
+ *
+ * @returns Whether it fits.
+ */
+function fits(inline: string, indent: number): boolean {
+  return !inline.includes("\n") && inline.length + indent * 2 <= LINE_WIDTH;
+}
+
+/**
  * Prints an object key, quoting it when it is not a valid identifier.
  *
  * @param key The key.
@@ -177,18 +189,6 @@ function print(expr: Expr, indent: number): string {
       throw new Error("Unknown expression");
     }
   }
-}
-
-/**
- * Checks whether a single line expression fits the line width.
- *
- * @param inline The printed expression.
- * @param indent The indentation depth.
- *
- * @returns Whether it fits.
- */
-function fits(inline: string, indent: number): boolean {
-  return !inline.includes("\n") && inline.length + indent * 2 <= LINE_WIDTH;
 }
 
 /**

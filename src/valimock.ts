@@ -103,6 +103,17 @@ export function mockAtIdentifier(faker: Faker): string {
 }
 
 /**
+ * Capitalizes the first character of a word.
+ *
+ * @param word The word.
+ *
+ * @returns The capitalized word.
+ */
+function capitalize(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+/**
  * Generates a random NSID such as `com.example.feed.post`.
  *
  * @param faker The Faker instance.
@@ -278,17 +289,6 @@ function base64Length(bytes: number): number {
  */
 function decodedLength(characters: number): number {
   return Math.floor((characters * 3) / 4);
-}
-
-/**
- * Capitalizes the first character of a word.
- *
- * @param word The word.
- *
- * @returns The capitalized word.
- */
-function capitalize(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
 }
 
 /**
