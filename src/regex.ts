@@ -7,6 +7,14 @@ export const AT_URI_REGEX =
   /^(?<uri>at:\/\/(?<authority>[^/?#\s]+)(?:\/(?<collection>[^/?#\s]+)(?:\/(?<rkey>[^/?#\s]+))?)?(?<trailingSlash>\/)?)(?:\?(?<query>[^#\s]*))?(?:#(?<fragment>[^\s]*))?$/u;
 
 /**
+ * Space URI regex, for the form the atproto Spaces alpha uses to address permissioned data: `at:space/AUTHORITY/SPACE-TYPE/SKEY` names a space, and `/AUTHOR/COLLECTION/RKEY` after it names a record within the space. Captures every part, the trailing slash, query and fragment so the parts can be validated individually. It does not validate the parts itself.
+ *
+ * Hint: This is the grammar of `SPACE_AT_URI_REGEXP` in the alpha's `@atproto/syntax`, which serves both the `space-ref` format and the space form of `at-uri`.
+ */
+export const SPACE_URI_REGEX =
+  /^at:space\/(?<authority>[^/?#\s]+)\/(?<spaceType>[^/?#\s]+)\/(?<skey>[^/?#\s]+)(?:\/(?<authorDid>[^/?#\s]+)\/(?<collection>[^/?#\s]+)\/(?<rkey>[^/?#\s]+))?(?<trailingSlash>\/)?(?:\?(?<query>[^#\s]*))?(?:#(?<fragment>[^\s]*))?$/u;
+
+/**
  * Matches any character that is not allowed anywhere in an AT URI.
  */
 export const AT_URI_INVALID_CHAR_REGEX =
@@ -38,6 +46,11 @@ export const BYTES_REGEX =
  * those positions are restricted.
  */
 export const CID_REGEX = /^baf[yk]rei[a-h][a-z2-7]{50}[aeimquy4]$/u;
+
+/**
+ * [CID](https://atproto.com/specs/data-model#link-and-cid-formats) regex for the `raw` (0x55) codec only, the CID a blob reference uses. Otherwise the same profile as `CID_REGEX`, so these CIDs always start with `bafkrei`.
+ */
+export const RAW_CID_REGEX = /^bafkrei[a-h][a-z2-7]{50}[aeimquy4]$/u;
 
 /**
  * [Datetime](https://atproto.com/specs/lexicon#datetime) regex. Matches the

@@ -9,9 +9,15 @@ import {
   id,
   knownValues,
   language,
+  spaceRef,
   uri
 } from "../../actions/index.js";
-import { procedure, query, subscription } from "../../definitions/index.js";
+import {
+  procedure,
+  query,
+  space,
+  subscription
+} from "../../definitions/index.js";
 import {
   blob,
   object,
@@ -200,6 +206,48 @@ describe("toLexicon", () => {
           limit: { type: "integer", maximum: 100, default: 50 }
         }
       }
+    });
+  });
+
+  it("should emit space type declarations and space references", () => {
+    // A protocol built on the Spaces alpha describes its space types in Valicon like its records, so they have to come back out as Lexicon. Only `collections` is required, as in the alpha's `@atproto/lexicon`.
+    expect(
+      toLexicon(
+        space("com.example.box", {
+          description: "A shared box of items.",
+          key: "literal:self",
+          title: "Box",
+          "title:lang": { de: "Kiste" },
+          collections: ["com.example.item"]
+        })
+      )
+    ).toStrictEqual({
+      lexicon: 1,
+      id: "com.example.box",
+      defs: {
+        main: {
+          type: "space",
+          description: "A shared box of items.",
+          key: "literal:self",
+          title: "Box",
+          "title:lang": { de: "Kiste" },
+          collections: ["com.example.item"]
+        }
+      }
+    });
+    expect(
+      toLexicon(space("com.example.box", { collections: [] })).defs.main
+    ).toStrictEqual({ type: "space", collections: [] });
+    expect(
+      toLexicon(
+        object("com.example.pointer", {
+          space: v.pipe(v.string(), spaceRef())
+        })
+      ).defs.main
+    ).toStrictEqual({
+      type: "object",
+      required: ["space"],
+      properties: { space: { type: "string", format: "space-ref" } }
     });
   });
 

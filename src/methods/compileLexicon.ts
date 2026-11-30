@@ -11,12 +11,15 @@ import {
   language,
   nsid,
   recordKey,
+  spaceRef,
   tid,
   uri
 } from "../actions/index.js";
 import {
   procedure,
   query,
+  space,
+  type SpaceDefinition,
   subscription,
   type XrpcDefinition
 } from "../definitions/index.js";
@@ -35,9 +38,12 @@ import { joinLexRef } from "../utils/index.js";
 import { type BuildConfig, buildLexicon, type Expr } from "./expressions.js";
 
 /**
- * A compiled definition: a Valibot schema or an XRPC definition.
+ * A compiled definition: a Valibot schema, an XRPC definition or a space definition.
  */
-export type CompiledDefinition = v.GenericSchema | XrpcDefinition;
+export type CompiledDefinition =
+  | v.GenericSchema
+  | SpaceDefinition
+  | XrpcDefinition;
 
 /**
  * Compile Lexicon config interface.
@@ -77,6 +83,8 @@ const LEX: Readonly<Record<string, AnyFunction>> = {
   query,
   record,
   recordKey,
+  space,
+  spaceRef,
   subscription,
   tid,
   token,
@@ -214,9 +222,10 @@ function evaluate(expr: Expr, environment: Environment): unknown {
  *
  * This produces exactly the schemas that `fromLexicon()` would generate
  * source code for, without a build step. The result maps definition names to
- * schemas, or to XRPC definitions for queries, procedures and
- * subscriptions. References to other documents are resolved lazily through
- * the `resolve` option the first time they are validated.
+ * schemas, to XRPC definitions for queries, procedures and subscriptions,
+ * and to space definitions for space type declarations. References to other
+ * documents are resolved lazily through the `resolve` option the first time
+ * they are validated.
  *
  * Hint: Use `compileLexicons()` to compile a set of documents that reference
  * each other.

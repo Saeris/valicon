@@ -14,6 +14,7 @@ export type LexStringFormat =
   | "language"
   | "nsid"
   | "record-key"
+  | "space-ref"
   | "tid"
   | "uri";
 
@@ -282,10 +283,25 @@ export interface LexRecord {
 }
 
 /**
+ * Lexicon `space` type, from the atproto Spaces alpha. Declares a kind of permissioned space and the record collections recommended for it. `key` is the recommended space key scheme, written like a record key scheme, and `title:lang` holds translations of `title` keyed by language tag.
+ *
+ * Hint: The alpha's `@atproto/lexicon` treats `key` as optional, while the Spaces field guide describes it as required.
+ */
+export interface LexSpace {
+  readonly type: "space";
+  readonly description?: string;
+  readonly key?: RecordKeyType;
+  readonly title?: string;
+  readonly "title:lang"?: Readonly<Record<string, string>>;
+  readonly collections: readonly string[];
+}
+
+/**
  * The primary types that may only appear as the `main` definition.
  */
 export type LexPrimaryType =
   | LexRecord
+  | LexSpace
   | LexXrpcProcedure
   | LexXrpcQuery
   | LexXrpcSubscription;

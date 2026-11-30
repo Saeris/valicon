@@ -4,6 +4,7 @@ import type {
   LexObject,
   LexObjectProperty,
   LexRecord,
+  LexSpace,
   LexUserType,
   LexXrpcBody,
   LexXrpcError,
@@ -139,6 +140,7 @@ const FORMAT_ACTIONS: Readonly<Record<string, `lex.${string}`>> = {
   language: "lex.language",
   nsid: "lex.nsid",
   "record-key": "lex.recordKey",
+  "space-ref": "lex.spaceRef",
   tid: "lex.tid",
   uri: "lex.uri"
 };
@@ -653,6 +655,36 @@ function recordExpr(def: LexRecord, context: Context): Expr {
 }
 
 /**
+ * Converts a Lexicon space to a definition expression.
+ *
+ * @param def The Lexicon space.
+ * @param context The build context.
+ *
+ * @returns The expression.
+ */
+function spaceExpr(def: LexSpace, context: Context): Expr {
+  const titles = def["title:lang"];
+  return call(
+    "lex.space",
+    value(context.doc.id),
+    options([
+      ["description", optionalValue(def.description)],
+      ["key", optionalValue(def.key)],
+      ["title", optionalValue(def.title)],
+      [
+        "title:lang",
+        titles
+          ? object(
+              Object.entries(titles).map(([tag, title]) => [tag, value(title)])
+            )
+          : void 0
+      ],
+      ["collections", values(def.collections)]
+    ])
+  );
+}
+
+/**
  * Converts a named definition to an expression.
  *
  * @param def The Lexicon type.
@@ -677,6 +709,9 @@ function defExpr(def: LexUserType, name: string, context: Context): Expr {
     case "procedure":
     case "subscription": {
       return xrpcExpr(def, context);
+    }
+    case "space": {
+      return spaceExpr(def, context);
     }
     case "array":
     case "blob":

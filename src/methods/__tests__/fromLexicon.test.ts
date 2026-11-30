@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readLexiconFixture } from "../../__tests__/fixtures/lexicons.js";
 import {
+  box,
   count,
   kitchenSink,
+  pointer,
   syntheticLexicons
 } from "../../__tests__/fixtures/synthetic.js";
 import type { LexiconDoc } from "../../types/index.js";
@@ -65,6 +67,14 @@ describe("fromLexicon", () => {
       expect(fromLexicon(doc)).toContain("export const main");
     }
   );
+
+  it("should generate space type declarations and space references", () => {
+    // Spaces alpha documents have to generate like any other, so a protocol built on them can commit its schemas.
+    expect(fromLexicon(box)).toMatchSnapshot();
+    expect(fromLexicon(pointer)).toContain(
+      "space: v.pipe(v.string(), lex.spaceRef())"
+    );
+  });
 
   it("should quote property names that are not identifiers", () => {
     expect(fromLexicon(kitchenSink)).toContain('"content-type": ');

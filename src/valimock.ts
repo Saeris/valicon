@@ -6,6 +6,7 @@ import type {
   StringFormatGenerator,
   ValimockOptions
 } from "valimock";
+import { RAW_CID_REGEX } from "./regex.js";
 import {
   getTypeName,
   getUnionOptions,
@@ -186,6 +187,17 @@ export function mockAtUri(faker: Faker): string {
 }
 
 /**
+ * Generates a random space ref, the `at:space/` URI that names a space in the atproto Spaces alpha.
+ *
+ * @param faker The Faker instance.
+ *
+ * @returns A space ref.
+ */
+export function mockSpaceRef(faker: Faker): string {
+  return `at:space/${mockDid(faker)}/${mockNsid(faker)}/${mockTid(faker)}`;
+}
+
+/**
  * Generates a random URI, usually an `https://` URL.
  *
  * @param faker The Faker instance.
@@ -284,7 +296,6 @@ function capitalize(word: string): string {
 const FORMATS: Readonly<Record<string, string>> = {
   at_identifier: "at_identifier",
   at_uri: "at_uri",
-  cid: "cid",
   datetime: "datetime",
   did: "did",
   did_plc: "did",
@@ -293,6 +304,7 @@ const FORMATS: Readonly<Record<string, string>> = {
   language: "language",
   nsid: "nsid",
   record_key: "tid",
+  space_ref: "space_ref",
   tid: "tid",
   uri: "uri"
 };
@@ -335,6 +347,13 @@ export const stringActions: Readonly<Record<string, StringActionHandler>> = {
   accept: (ctx, action) => {
     ctx.format = "mime_type";
     ctx.custom.accept = requirementOf(action);
+  },
+  cid: (ctx, action) => {
+    ctx.format = "cid";
+    // `blob()` narrows its ref's `cid()` requirement to raw CIDs, which is how a blob asks for the raw codec.
+    if (requirementOf(action) === RAW_CID_REGEX) {
+      ctx.custom.codec = "raw";
+    }
   },
   min_decoded_bytes: (ctx, action) => {
     ctx.format = "bytes";
@@ -387,7 +406,8 @@ export const stringFormats: Readonly<Record<string, StringFormatGenerator>> = {
         decodedLength(ctx.bounds.max)
       )
     ),
-  cid: (ctx) => mockCid(ctx.faker),
+  cid: (ctx) =>
+    mockCid(ctx.faker, ctx.custom.codec === "raw" ? "raw" : "dag-cbor"),
   datetime: (ctx) => mockDatetime(ctx.faker),
   did: (ctx) => mockDid(ctx.faker),
   did_web: (ctx) => mockDidWeb(ctx.faker),
@@ -403,6 +423,7 @@ export const stringFormats: Readonly<Record<string, StringFormatGenerator>> = {
         : []
     ),
   nsid: (ctx) => mockNsid(ctx.faker),
+  space_ref: (ctx) => mockSpaceRef(ctx.faker),
   tid: (ctx) => mockTid(ctx.faker),
   uri: (ctx) => mockUri(ctx.faker)
 };
@@ -431,9 +452,10 @@ function mockLazy(
       options.faker.helpers.arrayElement(unionOptions)
     );
     const mocked: unknown = mock(option);
+    // `$type` goes last: the option's own `$type` entry is optional, and an omitted one mocks as `undefined`, which would otherwise overwrite the name.
     return {
-      $type: getTypeName(option),
-      ...(typeof mocked === "object" && mocked !== null ? mocked : {})
+      ...(typeof mocked === "object" && mocked !== null ? mocked : {}),
+      $type: getTypeName(option)
     };
   }
   if ("getter" in schema && typeof schema.getter === "function") {

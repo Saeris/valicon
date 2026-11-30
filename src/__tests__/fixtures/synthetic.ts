@@ -143,11 +143,49 @@ export const feed: LexiconDoc = {
   }
 };
 
+/**
+ * A space type declaration from the atproto Spaces alpha, with every optional field filled in. Its collections may come from any namespace.
+ */
+export const box: LexiconDoc = {
+  lexicon: 1,
+  id: "com.example.box",
+  defs: {
+    main: {
+      type: "space",
+      description: "A shared box of items.",
+      key: "any",
+      title: "Box",
+      "title:lang": { de: "Kiste", "pt-BR": "Caixa" },
+      collections: ["com.example.item", "org.example.note"]
+    }
+  }
+};
+
+/**
+ * An object pointing at a space and at a record, which the Spaces alpha may address with a space URI.
+ */
+export const pointer: LexiconDoc = {
+  lexicon: 1,
+  id: "com.example.pointer",
+  defs: {
+    main: {
+      type: "object",
+      required: ["space"],
+      properties: {
+        space: { type: "string", format: "space-ref" },
+        item: { type: "string", format: "at-uri" }
+      }
+    }
+  }
+};
+
 export const syntheticLexicons: LexiconDoc[] = [
   kitchenSink,
   ping,
   count,
   upload,
   events,
-  feed
+  feed,
+  box,
+  pointer
 ];

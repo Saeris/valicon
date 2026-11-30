@@ -41,6 +41,27 @@ describe("union", () => {
       expect(v.safeParse(embed, { images: [] }).success).toBe(false);
       expect(v.safeParse(embed, "app.bsky.embed.images").success).toBe(false);
     });
+
+    it("should reject a $type that is present but undefined", () => {
+      // `"$type" in input` holds for `{ $type: undefined }`, and the options' optional `$type` literal accepts undefined, so checking for the key alone lets a member through with no type at all.
+      expect(v.safeParse(embed, { $type: undefined, images: [] }).success).toBe(
+        false
+      );
+    });
+
+    it("should report what is wrong with a known variant", () => {
+      // A known `$type` with a bad body is the variant's problem. The fallback for unknown types must not take over the report, or the issue blames `$type` instead of the field that is actually missing.
+      const note = union([
+        v.looseObject({
+          $type: v.optional(v.literal("com.example.a")),
+          text: v.string()
+        })
+      ]);
+      const result = v.safeParse(note, { $type: "com.example.a" });
+      expect(result.issues?.map((issue) => v.getDotPath(issue))).toStrictEqual([
+        "text"
+      ]);
+    });
   });
 
   describe("closed union", () => {
@@ -56,6 +77,12 @@ describe("union", () => {
           external: { uri: "x" }
         }).success
       ).toBe(true);
+    });
+
+    it("should reject a $type that is present but undefined", () => {
+      expect(v.safeParse(embed, { $type: undefined, images: [] }).success).toBe(
+        false
+      );
     });
 
     it("should narrow $type to the declared variants", () => {
