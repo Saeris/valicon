@@ -10,6 +10,12 @@ import {
 import type { LexiconDoc } from "../../types/index.js";
 import { fromLexicon, toIdentifier, toImportAlias } from "../fromLexicon.js";
 
+const invalidDoc = (main: unknown): LexiconDoc =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  ({ lexicon: 1, id: "com.example.bad", defs: { main } }) as LexiconDoc;
+const withProperty = (property: unknown): LexiconDoc =>
+  invalidDoc({ type: "object", properties: { x: property } });
+
 describe("fromLexicon", () => {
   it("should generate a record module", () => {
     expect(
@@ -91,11 +97,6 @@ describe("fromLexicon", () => {
   });
 
   it("should reject documents Valicon cannot express", () => {
-    const doc = (main: unknown): LexiconDoc =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      ({ lexicon: 1, id: "com.example.bad", defs: { main } }) as LexiconDoc;
-    const withProperty = (property: unknown): LexiconDoc =>
-      doc({ type: "object", properties: { x: property } });
     expect(() =>
       fromLexicon(withProperty({ type: "ref", ref: "#nope" }))
     ).toThrow('Unknown reference "#nope"');
@@ -105,7 +106,7 @@ describe("fromLexicon", () => {
     expect(() => fromLexicon(withProperty({ type: "float" }))).toThrow(
       'Unsupported Lexicon type "float"'
     );
-    expect(() => fromLexicon(doc({ type: "float" }))).toThrow(
+    expect(() => fromLexicon(invalidDoc({ type: "float" }))).toThrow(
       'Unsupported Lexicon definition type "float"'
     );
   });

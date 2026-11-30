@@ -42,6 +42,14 @@ import {
   mockNsid
 } from "../valimock.js";
 
+const bare = (type: string) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  ({
+    kind: "validation",
+    type,
+    async: false
+  }) as v.GenericValidation<string>;
+
 describe("lexiconMocks", () => {
   const compiled = compileLexicons(readLexiconFixtures(), {
     resolve: resolvePlaceholder
@@ -238,13 +246,6 @@ describe("lexiconMocks", () => {
   it("should tolerate hand-built actions without a requirement", () => {
     // Valimock dispatches on the action type alone, so a schema built by
     // another tool may carry a Valicon action type without its requirement.
-    const bare = (type: string) =>
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      ({
-        kind: "validation",
-        type,
-        async: false
-      }) as v.GenericValidation<string>;
     for (const type of ["accept", "min_decoded_bytes", "max_decoded_bytes"]) {
       const value = mock(v.pipe(v.string(), bare(type)));
       expect(value.length).toBeGreaterThan(0);
