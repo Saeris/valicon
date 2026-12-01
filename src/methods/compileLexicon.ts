@@ -16,6 +16,8 @@ import {
   uri
 } from "../actions/index.js";
 import {
+  permissionSet,
+  type PermissionSetDefinition,
   procedure,
   query,
   space,
@@ -38,10 +40,11 @@ import { joinLexRef } from "../utils/index.js";
 import { type BuildConfig, buildLexicon, type Expr } from "./expressions.js";
 
 /**
- * A compiled definition: a Valibot schema, an XRPC definition or a space definition.
+ * A compiled definition: a Valibot schema, an XRPC definition, a space definition or a permission set definition.
  */
 export type CompiledDefinition =
   | v.GenericSchema
+  | PermissionSetDefinition
   | SpaceDefinition
   | XrpcDefinition;
 
@@ -79,6 +82,7 @@ const LEX: Readonly<Record<string, AnyFunction>> = {
   language,
   nsid,
   object,
+  permissionSet,
   procedure,
   query,
   record,
@@ -223,7 +227,8 @@ function evaluate(expr: Expr, environment: Environment): unknown {
  * This produces exactly the schemas that `fromLexicon()` would generate
  * source code for, without a build step. The result maps definition names to
  * schemas, to XRPC definitions for queries, procedures and subscriptions,
- * and to space definitions for space type declarations. References to other
+ * to space definitions for space type declarations, and to permission set
+ * definitions for permission sets. References to other
  * documents are resolved lazily through the `resolve` option the first time
  * they are validated.
  *

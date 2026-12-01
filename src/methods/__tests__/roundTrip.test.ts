@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
-import { readLexiconFixtures } from "../../__tests__/fixtures/lexicons.js";
+import {
+  readLexiconFixtures,
+  readPermissionSetFixtures
+} from "../../__tests__/fixtures/lexicons.js";
 import { resolvePlaceholder } from "../../__tests__/fixtures/samples.js";
 import { syntheticLexicons } from "../../__tests__/fixtures/synthetic.js";
 import type { LexiconDoc } from "../../types/index.js";
@@ -71,6 +74,17 @@ describe("lexicon round trip", () => {
           ...(doc.description ? { description: doc.description } : {})
         })
       ).toEqual(normalize(doc, nsid));
+    }
+  );
+
+  // Published permission sets have to come back out unchanged too, including the empty `title:lang` and `detail:lang` maps one of them declares, so a project can keep them in Valicon and publish them again.
+  const permissionSets = readPermissionSetFixtures();
+  const compiledSets = compileLexicons(permissionSets);
+
+  it.each(permissionSets.map((doc): [string, LexiconDoc] => [doc.id, doc]))(
+    "%s",
+    (nsid, doc) => {
+      expect(toLexicon(compiledSets[nsid]!, { id: nsid })).toEqual(doc);
     }
   );
 });

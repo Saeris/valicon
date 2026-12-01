@@ -179,6 +179,46 @@ export const pointer: LexiconDoc = {
   }
 };
 
+/**
+ * An OAuth permission set with every optional field filled in. Like a real one that grants a group account its calendars, it pairs a `repo` permission with a `space` permission from the Spaces alpha, and adds an `rpc` permission that inherits its audience.
+ */
+export const authManageBoxes: LexiconDoc = {
+  lexicon: 1,
+  id: "com.example.authManageBoxes",
+  defs: {
+    main: {
+      type: "permission-set",
+      description: "For sessions on the account that owns the boxes.",
+      title: "Manage boxes",
+      "title:lang": { de: "Kisten verwalten" },
+      detail: "Create and edit the account's boxes and the items in them.",
+      "detail:lang": { de: "Kisten und ihren Inhalt anlegen und bearbeiten." },
+      permissions: [
+        {
+          type: "permission",
+          resource: "repo",
+          collection: ["com.example.item"]
+        },
+        {
+          type: "permission",
+          resource: "space",
+          spaceType: "com.example.box",
+          authority: "self",
+          collection: ["com.example.item"],
+          action: ["read", "create", "update", "delete"],
+          manage: ["update"]
+        },
+        {
+          type: "permission",
+          resource: "rpc",
+          lxm: ["com.example.getBox"],
+          inheritAud: true
+        }
+      ]
+    }
+  }
+};
+
 export const syntheticLexicons: LexiconDoc[] = [
   kitchenSink,
   ping,
@@ -187,5 +227,6 @@ export const syntheticLexicons: LexiconDoc[] = [
   events,
   feed,
   box,
-  pointer
+  pointer,
+  authManageBoxes
 ];

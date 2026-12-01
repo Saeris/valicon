@@ -3,6 +3,8 @@ import type {
   LexiconDoc,
   LexObject,
   LexObjectProperty,
+  LexPermission,
+  LexPermissionSet,
   LexRecord,
   LexSpace,
   LexUserType,
@@ -657,6 +659,23 @@ function recordExpr(def: LexRecord, context: Context): Expr {
 }
 
 /**
+ * Creates an object expression for an optional map of translations keyed by language tag.
+ *
+ * @param translations The translations.
+ *
+ * @returns The expression, if any.
+ */
+function translationsExpr(
+  translations: Readonly<Record<string, string>> | undefined
+): ObjectExpr | undefined {
+  return translations
+    ? object(
+        Object.entries(translations).map(([tag, text]) => [tag, value(text)])
+      )
+    : void 0;
+}
+
+/**
  * Converts a Lexicon space to a definition expression.
  *
  * @param def The Lexicon space.
@@ -665,7 +684,6 @@ function recordExpr(def: LexRecord, context: Context): Expr {
  * @returns The expression.
  */
 function spaceExpr(def: LexSpace, context: Context): Expr {
-  const titles = def["title:lang"];
   return call(
     "lex.space",
     value(context.doc.id),
@@ -673,15 +691,54 @@ function spaceExpr(def: LexSpace, context: Context): Expr {
       ["description", optionalValue(def.description)],
       ["key", optionalValue(def.key)],
       ["title", optionalValue(def.title)],
-      [
-        "title:lang",
-        titles
-          ? object(
-              Object.entries(titles).map(([tag, title]) => [tag, value(title)])
-            )
-          : void 0
-      ],
+      ["title:lang", translationsExpr(def["title:lang"])],
       ["collections", values(def.collections)]
+    ])
+  );
+}
+
+/**
+ * Converts a permission to an object expression, keeping every parameter as written.
+ *
+ * @param permission The Lexicon permission.
+ *
+ * @returns The expression.
+ */
+function permissionExpr(permission: LexPermission): ObjectExpr {
+  return object(
+    Object.entries(permission)
+      .filter(
+        (entry): entry is [string, NonNullable<(typeof entry)[1]>] =>
+          entry[1] !== void 0
+      )
+      .map(([key, param]) => [
+        key,
+        typeof param === "object"
+          ? array(param.map((item) => value(item)))
+          : value(param)
+      ])
+  );
+}
+
+/**
+ * Converts a Lexicon permission set to a definition expression.
+ *
+ * @param def The Lexicon permission set.
+ * @param context The build context.
+ *
+ * @returns The expression.
+ */
+function permissionSetExpr(def: LexPermissionSet, context: Context): Expr {
+  return call(
+    "lex.permissionSet",
+    value(context.doc.id),
+    options([
+      ["description", optionalValue(def.description)],
+      ["title", optionalValue(def.title)],
+      ["title:lang", translationsExpr(def["title:lang"])],
+      ["detail", optionalValue(def.detail)],
+      ["detail:lang", translationsExpr(def["detail:lang"])],
+      ["permissions", array(def.permissions.map(permissionExpr))]
     ])
   );
 }
@@ -714,6 +771,9 @@ function defExpr(def: LexUserType, name: string, context: Context): Expr {
     }
     case "space": {
       return spaceExpr(def, context);
+    }
+    case "permission-set": {
+      return permissionSetExpr(def, context);
     }
     case "array":
     case "blob":

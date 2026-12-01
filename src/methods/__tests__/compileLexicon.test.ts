@@ -1,16 +1,21 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import * as v from "valibot";
 import {
   readLexiconFixture,
-  readLexiconFixtures
+  readLexiconFixtures,
+  readPermissionSetFixtures
 } from "../../__tests__/fixtures/lexicons.js";
 import {
   resolvePlaceholder,
   sampleCid,
   samplePost
 } from "../../__tests__/fixtures/samples.js";
-import { box, pointer } from "../../__tests__/fixtures/synthetic.js";
-import type { LexiconDoc } from "../../types/index.js";
+import {
+  authManageBoxes,
+  box,
+  pointer
+} from "../../__tests__/fixtures/synthetic.js";
+import type { LexiconDoc, LexPermission } from "../../types/index.js";
 import { compileLexicon, compileLexicons } from "../compileLexicon.js";
 
 const endpoint: LexiconDoc = {
@@ -181,6 +186,97 @@ describe("compileLexicon", () => {
       type: "space",
       id: "com.example.bare",
       collections: []
+    });
+  });
+
+  it("should compile a permission set into a descriptor", () => {
+    // A permission set bundles OAuth permissions under an NSID that apps request with `include:`. It describes no data, so like a space type it compiles to a descriptor holding its title and permissions, which an app or an authorization server reads to know what the set grants.
+    const { main } = compileLexicon({
+      lexicon: 1,
+      id: "com.example.authX",
+      defs: {
+        main: {
+          type: "permission-set",
+          title: "X",
+          permissions: [
+            {
+              type: "permission",
+              resource: "repo",
+              collection: ["com.example.thing"]
+            }
+          ]
+        }
+      }
+    });
+    expect(main).toStrictEqual({
+      kind: "definition",
+      type: "permission-set",
+      id: "com.example.authX",
+      title: "X",
+      permissions: [
+        {
+          type: "permission",
+          resource: "repo",
+          collection: ["com.example.thing"]
+        }
+      ]
+    });
+    if (main?.kind !== "definition" || main.type !== "permission-set") {
+      throw new Error("expected a permission set");
+    }
+    // The descriptor is typed, so a caller can read the permissions without casting.
+    expectTypeOf(main.permissions).toEqualTypeOf<readonly LexPermission[]>();
+    expectTypeOf(main.title).toEqualTypeOf<string | undefined>();
+  });
+
+  it("should compile a folder of lexicons that includes a permission set", () => {
+    // Projects keep their records and the permission sets that grant access to them side by side and compile the whole folder at once. One permission set must not stop the records next to it from compiling.
+    const thing: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.thing",
+      defs: {
+        main: {
+          type: "record",
+          key: "tid",
+          record: {
+            type: "object",
+            required: ["name"],
+            properties: { name: { type: "string" } }
+          }
+        }
+      }
+    };
+    const folder = compileLexicons([thing, authManageBoxes]);
+    const record = mainSchema(folder, "com.example.thing");
+    expect(
+      v.safeParse(record, { $type: "com.example.thing", name: "a" }).success
+    ).toBe(true);
+    expect(v.safeParse(record, { $type: "com.example.thing" }).success).toBe(
+      false
+    );
+    expect(folder["com.example.authManageBoxes"]!.main).toStrictEqual({
+      kind: "definition",
+      type: "permission-set",
+      id: "com.example.authManageBoxes",
+      ...authManageBoxes.defs.main
+    });
+  });
+
+  it.each(
+    readPermissionSetFixtures().map((doc): [string, LexiconDoc] => [
+      doc.id,
+      doc
+    ])
+  )("should compile the published permission set %s", (nsid, doc) => {
+    // Permission sets in the wild use `rpc`, `repo` and Spaces alpha `space` permissions with resource-specific fields. Every field has to survive compilation, or an app reading the descriptor would request less, or more, than the set declares.
+    const { main } = compileLexicon(doc);
+    const { type, ...declared } = doc.defs.main!;
+    expect(type).toBe("permission-set");
+    expect(main).toStrictEqual({
+      kind: "definition",
+      type: "permission-set",
+      id: nsid,
+      ...declared
     });
   });
 
