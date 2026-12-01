@@ -13,6 +13,7 @@ import {
   uri
 } from "../../actions/index.js";
 import {
+  permissionSet,
   procedure,
   query,
   space,
@@ -256,6 +257,67 @@ describe("toLexicon", () => {
       required: ["space"],
       properties: { space: { type: "string", format: "space-ref" } }
     });
+  });
+
+  it("should emit permission sets", () => {
+    // A project that describes its permission sets in Valicon has to be able to publish them, and the document id comes from the permission set like it does from a record.
+    expect(
+      toLexicon(
+        permissionSet("com.example.authX", {
+          description: "For the owner's own sessions.",
+          title: "X",
+          "title:lang": { de: "X" },
+          detail: "Edit things.",
+          "detail:lang": { de: "Dinge bearbeiten." },
+          permissions: [
+            {
+              type: "permission",
+              resource: "repo",
+              collection: ["com.example.thing"],
+              action: ["create"]
+            },
+            {
+              type: "permission",
+              resource: "rpc",
+              lxm: ["com.example.getThing"],
+              inheritAud: true
+            }
+          ]
+        })
+      )
+    ).toStrictEqual({
+      lexicon: 1,
+      id: "com.example.authX",
+      defs: {
+        main: {
+          type: "permission-set",
+          description: "For the owner's own sessions.",
+          title: "X",
+          "title:lang": { de: "X" },
+          detail: "Edit things.",
+          "detail:lang": { de: "Dinge bearbeiten." },
+          permissions: [
+            {
+              type: "permission",
+              resource: "repo",
+              collection: ["com.example.thing"],
+              action: ["create"]
+            },
+            {
+              type: "permission",
+              resource: "rpc",
+              lxm: ["com.example.getThing"],
+              inheritAud: true
+            }
+          ]
+        }
+      }
+    });
+    // Only `permissions` is required, as in `@atproto/lexicon`.
+    expect(
+      toLexicon(permissionSet("com.example.authY", { permissions: [] })).defs
+        .main
+    ).toStrictEqual({ type: "permission-set", permissions: [] });
   });
 
   it("should hoist anonymous nested objects into named definitions", () => {

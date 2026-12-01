@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { readLexiconFixture } from "../../__tests__/fixtures/lexicons.js";
 import {
+  authManageBoxes,
   box,
   count,
   kitchenSink,
@@ -80,6 +81,30 @@ describe("fromLexicon", () => {
     expect(fromLexicon(pointer)).toContain(
       "space: v.pipe(v.string(), lex.spaceRef())"
     );
+  });
+
+  it("should generate permission sets", () => {
+    // A folder of lexicons that includes a permission set has to generate in one pass, so the permission set becomes a module like any other instead of an error.
+    expect(fromLexicon(authManageBoxes)).toMatchSnapshot();
+    expect(
+      fromLexicon({
+        lexicon: 1,
+        id: "com.example.authX",
+        defs: {
+          main: {
+            type: "permission-set",
+            title: "X",
+            permissions: [
+              {
+                type: "permission",
+                resource: "repo",
+                collection: ["com.example.thing"]
+              }
+            ]
+          }
+        }
+      })
+    ).toContain('export const main = lex.permissionSet("com.example.authX", {');
   });
 
   it("should quote property names that are not identifiers", () => {

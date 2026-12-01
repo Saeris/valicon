@@ -98,6 +98,8 @@ A blob's `ref` must be a CID with the raw codec (`bafkrei...`), as atproto's own
 
 `space()` describes a space type declaration from the Spaces alpha the same way: `space("com.example.forum", { key: "any", collections: ["com.example.post"] })` names a kind of space and the record collections recommended for it, and `toLexicon()` turns it into a `space` definition. Only `collections` is required, as in the alpha's `@atproto/lexicon`, although the field guide describes `key` as required too.
 
+`permissionSet()` describes a [permission set](https://atproto.com/specs/permission), the bundle of OAuth permissions a client requests with an `include:` scope: `permissionSet("com.example.authManage", { title: "Manage things", permissions: [{ type: "permission", resource: "repo", collection: ["com.example.thing"] }] })`. Each permission's parameters (`collection`, `action`, `lxm`, `aud`, `inheritAud`, and the Spaces alpha's `spaceType`, `authority`, `skey` and `manage`) are passed through as written, as `@atproto/lexicon` does: which resources and parameters a set may use is checked by the authorization server, not by Valicon.
+
 ### Describing records and generating Lexicons
 
 Name each object definition with `object()` and each record with `record()`, and Valicon can produce the Lexicon document for you. Both add the `$type` entry that identifies a definition (`nsid#name`, or the bare NSID for `main`): optional on objects, required on records.
@@ -143,7 +145,7 @@ A few Lexicon rules to keep in mind, all of which `toLexicon()` enforces with a 
 
 ### Generating schemas from existing Lexicons
 
-`fromLexicon()` emits a TypeScript module per Lexicon document, with one exported constant per definition, including the `space` definitions and `space-ref` format of the Spaces alpha:
+`fromLexicon()` emits a TypeScript module per Lexicon document, with one exported constant per definition, including permission sets and the `space` definitions and `space-ref` format of the Spaces alpha:
 
 ```ts
 import { readFileSync, writeFileSync } from "node:fs";
@@ -201,11 +203,11 @@ vp run bench         # profile the deoptkit workloads in bench/ and fail on new 
 yarn bumpy add       # create a bump file for your PR
 ```
 
-The test suite runs the official atproto [interop test files](https://github.com/bluesky-social/atproto/tree/main/interop-test-files/syntax) against every format action, and round-trips a set of published `app.bsky` and `com.atproto` Lexicons through `compileLexicon()` and `toLexicon()`.
+The test suite runs the official atproto [interop test files](https://github.com/bluesky-social/atproto/tree/main/interop-test-files/syntax) against every format action, and round-trips a set of published `app.bsky` and `com.atproto` Lexicons, and published permission sets, through `compileLexicon()` and `toLexicon()`.
 
 ## 📣 Acknowledgements
 
-Built on [Valibot](https://valibot.dev) by Fabian Hiller, following the design of [`@valibot/to-json-schema`](https://github.com/fabian-hiller/valibot/tree/main/packages/to-json-schema). Format rules and test fixtures come from the [atproto](https://github.com/bluesky-social/atproto) reference implementation by Bluesky.
+Built on [Valibot](https://valibot.dev) by Fabian Hiller, following the design of [`@valibot/to-json-schema`](https://github.com/fabian-hiller/valibot/tree/main/packages/to-json-schema). Format rules and test fixtures come from the [atproto](https://github.com/bluesky-social/atproto) reference implementation by Bluesky. The permission set fixtures come from [atmo-events](https://github.com/flo-bit/atmo-events) by flo-bit and the [Atmosphere Groups specification](https://tangled.org/atmospheregroups.org/spec), both under the MIT License.
 
 ## 🥂 License
 

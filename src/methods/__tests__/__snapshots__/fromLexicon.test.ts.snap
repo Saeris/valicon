@@ -594,6 +594,42 @@ export const main = lex.subscription("com.atproto.sync.subscribeRepos", {
 "
 `;
 
+exports[`fromLexicon > should generate permission sets 1`] = `
+"// Generated from the com.example.authManageBoxes Lexicon by Valicon. Do not edit.
+import * as v from "valibot";
+import * as lex from "@saeris/valicon";
+
+/**
+ * For sessions on the account that owns the boxes.
+ */
+export const main = lex.permissionSet("com.example.authManageBoxes", {
+  description: "For sessions on the account that owns the boxes.",
+  title: "Manage boxes",
+  "title:lang": { de: "Kisten verwalten" },
+  detail: "Create and edit the account's boxes and the items in them.",
+  "detail:lang": { de: "Kisten und ihren Inhalt anlegen und bearbeiten." },
+  permissions: [
+    { type: "permission", resource: "repo", collection: ["com.example.item"] },
+    {
+      type: "permission",
+      resource: "space",
+      spaceType: "com.example.box",
+      authority: "self",
+      collection: ["com.example.item"],
+      action: ["read", "create", "update", "delete"],
+      manage: ["update"]
+    },
+    {
+      type: "permission",
+      resource: "rpc",
+      lxm: ["com.example.getBox"],
+      inheritAud: true
+    }
+  ]
+});
+"
+`;
+
 exports[`fromLexicon > should generate space type declarations and space references 1`] = `
 "// Generated from the com.example.box Lexicon by Valicon. Do not edit.
 import * as v from "valibot";

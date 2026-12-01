@@ -1,5 +1,9 @@
 import type { GenericSchema } from "valibot";
-import type { SpaceDefinition, XrpcDefinition } from "../definitions/index.js";
+import type {
+  PermissionSetDefinition,
+  SpaceDefinition,
+  XrpcDefinition
+} from "../definitions/index.js";
 import {
   getTypeName,
   getUnionOptions,
@@ -11,6 +15,7 @@ import type {
   LexiconDoc,
   LexObject,
   LexObjectProperty,
+  LexPermissionSet,
   LexRefUnion,
   LexSpace,
   LexStringFormat,
@@ -32,10 +37,11 @@ import {
 } from "../utils/index.js";
 
 /**
- * Lexicon definition type. A Valibot schema, an XRPC definition or a space definition.
+ * Lexicon definition type. A Valibot schema, an XRPC definition, a space definition or a permission set definition.
  */
 export type LexiconDefinition =
   | GenericSchema
+  | PermissionSetDefinition
   | SpaceDefinition
   | XrpcDefinition;
 
@@ -150,7 +156,7 @@ function prop(value: object, key: string): unknown {
 }
 
 /**
- * Checks whether a value is an XRPC or space definition.
+ * Checks whether a value is an XRPC, space or permission set definition.
  *
  * @param value The value to check.
  *
@@ -158,7 +164,7 @@ function prop(value: object, key: string): unknown {
  */
 function isDefinition(
   value: unknown
-): value is SpaceDefinition | XrpcDefinition {
+): value is PermissionSetDefinition | SpaceDefinition | XrpcDefinition {
   return (
     typeof value === "object" &&
     value !== null &&
@@ -1261,6 +1267,31 @@ function convertSpace(definition: SpaceDefinition): LexSpace {
 }
 
 /**
+ * Converts a permission set definition.
+ *
+ * @param definition The permission set definition.
+ *
+ * @returns The Lexicon permission set.
+ */
+function convertPermissionSet(
+  definition: PermissionSetDefinition
+): LexPermissionSet {
+  const titles = definition["title:lang"];
+  const details = definition["detail:lang"];
+  return {
+    type: "permission-set",
+    ...(definition.description ? { description: definition.description } : {}),
+    ...(definition.title ? { title: definition.title } : {}),
+    ...(titles ? { "title:lang": { ...titles } } : {}),
+    ...(definition.detail ? { detail: definition.detail } : {}),
+    ...(details ? { "detail:lang": { ...details } } : {}),
+    permissions: definition.permissions.map((permission) => ({
+      ...permission
+    }))
+  };
+}
+
+/**
  * Converts a named definition.
  *
  * @param definition The definition.
@@ -1275,8 +1306,11 @@ function convertDefinition(
   context: Context
 ): LexUserType {
   if (isDefinition(definition)) {
-    return definition.type === "space"
-      ? convertSpace(definition)
+    if (definition.type === "space") {
+      return convertSpace(definition);
+    }
+    return definition.type === "permission-set"
+      ? convertPermissionSet(definition)
       : convertXrpc(definition, context);
   }
   const metadata = getLexiconMetadata(definition);
@@ -1355,7 +1389,7 @@ function inferId(
  * document.
  *
  * Pass a single primary definition (a `record()`, `query()`, `procedure()`,
- * `subscription()` or `space()`) to use it as `main`, or a map of definition
+ * `subscription()`, `space()` or `permissionSet()`) to use it as `main`, or a map of definition
  * names to schemas for documents with several definitions. Any object schema
  * that declares a `$type` literal in the namespace of this document is
  * discovered and added to `defs` automatically; anonymous nested objects are

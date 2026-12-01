@@ -297,9 +297,39 @@ export interface LexSpace {
 }
 
 /**
+ * A permission within a permission set. `resource` names the kind of permission, such as `repo`, `rpc` or the Spaces alpha's `space`, and every other field is a parameter of that resource, such as `collection`, `action`, `lxm`, `aud` or `inheritAud`.
+ *
+ * Hint: As in `@atproto/lexicon`, the parameters are open: any string, integer or boolean, or an array of them. What each resource accepts is decided by the authorization server (`@atproto/oauth-scopes`), not by the Lexicon document.
+ */
+export interface LexPermission {
+  readonly type: "permission";
+  readonly resource: string;
+  readonly [param: string]:
+    | boolean
+    | number
+    | string
+    | ReadonlyArray<boolean | number | string>
+    | undefined;
+}
+
+/**
+ * Lexicon `permission-set` type. Bundles permissions under the NSID of its document, which an OAuth client requests with an `include:` scope. `title` and `detail` are shown to the user when they authorize the client, and `title:lang` and `detail:lang` hold translations of them keyed by language tag.
+ */
+export interface LexPermissionSet {
+  readonly type: "permission-set";
+  readonly description?: string;
+  readonly title?: string;
+  readonly "title:lang"?: Readonly<Record<string, string>>;
+  readonly detail?: string;
+  readonly "detail:lang"?: Readonly<Record<string, string>>;
+  readonly permissions: readonly LexPermission[];
+}
+
+/**
  * The primary types that may only appear as the `main` definition.
  */
 export type LexPrimaryType =
+  | LexPermissionSet
   | LexRecord
   | LexSpace
   | LexXrpcProcedure
