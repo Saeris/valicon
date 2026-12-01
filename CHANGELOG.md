@@ -4,6 +4,13 @@
 
 
 
+
+## 0.4.0
+<sub>2026-12-01</sub>
+
+- [#11](https://github.com/Saeris/valicon/pull/11)  *(minor)* Thanks [@Saeris](https://github.com/Saeris)!
+  Support Lexicon `permission-set` definitions, atproto's bundles of OAuth permissions. `compileLexicon()`, `compileLexicons()` and `fromLexicon()` no longer throw on a document whose `main` is a permission set: it compiles to a `permissionSet()` descriptor holding its `title`, `detail`, their translations and its `permissions`, which `toLexicon()` turns back into a Lexicon `permission-set` definition. `LexiconDoc` accepts permission sets through the new `LexPermissionSet` and `LexPermission` types. As in `@atproto/lexicon`, each permission's resource-specific parameters (`collection`, `action`, `lxm`, `aud`, `inheritAud`, and the Spaces alpha's `spaceType`, `authority`, `skey` and `manage`) are passed through as written rather than checked.
+
 ## 0.3.1
 <sub>2026-11-30</sub>
 
