@@ -1,5 +1,10 @@
-import type { LexiconDoc } from "../types/index.js";
-import { type BuildConfig, buildLexicon, type Expr } from "./expressions.js";
+import type { LexiconDoc, LexiconJsonDoc } from "../types/index.js";
+import {
+  assertLexiconDoc,
+  type BuildConfig,
+  buildLexicon,
+  type Expr
+} from "./expressions.js";
 
 /**
  * From Lexicon config interface.
@@ -26,9 +31,11 @@ export interface FromLexiconConfig extends BuildConfig {
 const LINE_WIDTH = 80;
 
 /**
- * JavaScript reserved words that cannot be used as identifiers.
+ * The names a generated module cannot declare. A module is strict mode code, so on top of the `ReservedWord` list of ECMA-262 §12.7.2 it rejects the names §13.1.1 forbids in strict mode code: `implements`, `interface`, `let`, `package`, `private`, `protected`, `public`, `static` and `yield` as identifiers, and `arguments` and `eval` as bindings. `await` is a `ReservedWord` that §13.1.1 also forbids in a module.
  */
 const RESERVED = new Set([
+  // ECMA-262 §12.7.2 ReservedWord
+  "await",
   "break",
   "case",
   "catch",
@@ -51,11 +58,9 @@ const RESERVED = new Set([
   "import",
   "in",
   "instanceof",
-  "let",
   "new",
   "null",
   "return",
-  "static",
   "super",
   "switch",
   "this",
@@ -67,7 +72,19 @@ const RESERVED = new Set([
   "void",
   "while",
   "with",
-  "yield"
+  "yield",
+  // ECMA-262 §13.1.1, identifiers in strict mode code
+  "implements",
+  "interface",
+  "let",
+  "package",
+  "private",
+  "protected",
+  "public",
+  "static",
+  // ECMA-262 §13.1.1, bindings in strict mode code
+  "arguments",
+  "eval"
 ]);
 
 /**
@@ -212,9 +229,10 @@ function print(expr: Expr, indent: number): string {
  * @returns The generated source code.
  */
 export function fromLexicon(
-  doc: LexiconDoc,
+  doc: LexiconDoc | LexiconJsonDoc,
   config?: FromLexiconConfig
 ): string {
+  assertLexiconDoc(doc);
   const { defs, externals } = buildLexicon(doc, config);
   const resolveImport =
     config?.resolveImport ?? ((nsid: string): string => `./${nsid}.js`);

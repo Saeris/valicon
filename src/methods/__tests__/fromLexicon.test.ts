@@ -1,4 +1,7 @@
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { describe, expect, it } from "vite-plus/test";
+import postJson from "../../__tests__/fixtures/lexicons/app.bsky.feed.post.json" with { type: "json" };
 import { readLexiconFixture } from "../../__tests__/fixtures/lexicons.js";
 import {
   authManageBoxes,
@@ -10,7 +13,7 @@ import {
   pointer,
   syntheticLexicons
 } from "../../__tests__/fixtures/synthetic.js";
-import type { LexiconDoc } from "../../types/index.js";
+import type { LexiconDoc, LexRef } from "../../types/index.js";
 import { fromLexicon, toIdentifier, toImportAlias } from "../fromLexicon.js";
 
 const invalidDoc = (main: unknown): LexiconDoc =>
@@ -18,6 +21,48 @@ const invalidDoc = (main: unknown): LexiconDoc =>
   ({ lexicon: 1, id: "com.example.bad", defs: { main } }) as LexiconDoc;
 const withProperty = (property: unknown): LexiconDoc =>
   invalidDoc({ type: "object", properties: { x: property } });
+// A document from `JSON.parse()` is typed `any`, so nothing stops it reaching `fromLexicon()` malformed.
+const parsedDoc = (doc: object): LexiconDoc =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  doc as LexiconDoc;
+
+/**
+ * Type-checks generated modules under the repository's TypeScript config, as if they sat next to this test, and returns the errors found in them.
+ */
+function typeCheck(modules: Readonly<Record<string, string>>): string[] {
+  const directory = import.meta.dirname.replaceAll("\\", "/");
+  const files = new Map(
+    Object.entries(modules).map(([name, code]) => [
+      `${directory}/${name}`,
+      code
+    ])
+  );
+  const config = ts.getParsedCommandLineOfConfigFile(
+    fileURLToPath(new URL("../../../tsconfig.json", import.meta.url)),
+    {},
+    { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => void 0 }
+  );
+  const options = { ...config?.options, noEmit: true };
+  const base = ts.createCompilerHost(options);
+  const host: ts.CompilerHost = {
+    ...base,
+    fileExists: (file) => files.has(file) || base.fileExists(file),
+    getSourceFile: (file, language, ...rest) => {
+      const code = files.get(file);
+      return code === void 0
+        ? base.getSourceFile(file, language, ...rest)
+        : ts.createSourceFile(file, code, language);
+    }
+  };
+  const program = ts.createProgram([...files.keys()], options, host);
+  return ts
+    .getPreEmitDiagnostics(program)
+    .filter((diagnostic) => files.has(diagnostic.file?.fileName ?? ""))
+    .map(
+      (diagnostic) =>
+        `${diagnostic.file?.fileName}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n")}`
+    );
+}
 
 describe("fromLexicon", () => {
   it("should generate a record module", () => {
@@ -156,6 +201,56 @@ describe("fromLexicon", () => {
     );
   });
 
+  it("should generate the same module from a Lexicon imported from JSON", () => {
+    // A JSON import types `lexicon` as `number` and every `type` as `string`, which `LexiconDoc` rejects, so this call compiling at all is half the test.
+    expect(fromLexicon(postJson)).toBe(
+      fromLexicon(readLexiconFixture("app.bsky.feed.post"))
+    );
+  });
+
+  it("should name the document and the problem when a document is malformed", () => {
+    // Without these checks a version 2 document, or one without an `id`, generated a module silently, and a document without `defs` or with a reference that is not a string failed deep inside with a TypeError naming neither the document nor the field.
+    expect(() =>
+      fromLexicon(parsedDoc({ lexicon: 2, id: "com.example.v2", defs: {} }))
+    ).toThrow('Unsupported Lexicon version 2 in Lexicon "com.example.v2"');
+    expect(() =>
+      fromLexicon(parsedDoc({ lexicon: "1", id: "com.example.v1", defs: {} }))
+    ).toThrow('Unsupported Lexicon version "1" in Lexicon "com.example.v1"');
+    expect(() => fromLexicon(parsedDoc({ lexicon: 1, defs: {} }))).toThrow(
+      'Missing the "id" of a Lexicon document'
+    );
+    for (const defs of [void 0, null, []]) {
+      expect(() =>
+        fromLexicon(parsedDoc({ lexicon: 1, id: "com.example.bad", defs }))
+      ).toThrow('Missing the "defs" object of Lexicon "com.example.bad"');
+    }
+    expect(() =>
+      fromLexicon(
+        parsedDoc({
+          lexicon: 1,
+          id: "com.example.bad",
+          defs: { main: { type: "token" }, thing: { type: "recrod" } }
+        })
+      )
+    ).toThrow(
+      'Unsupported Lexicon definition type "recrod" for "thing" in Lexicon "com.example.bad"'
+    );
+    expect(() =>
+      fromLexicon(withProperty({ type: "string", format: "ipv4" }))
+    ).toThrow('Unknown string format "ipv4" in Lexicon "com.example.bad"');
+    expect(() => fromLexicon(withProperty({ type: "float" }))).toThrow(
+      'Unsupported Lexicon type "float" in Lexicon "com.example.bad"'
+    );
+    expect(() => fromLexicon(withProperty({ type: "ref", ref: 42 }))).toThrow(
+      'Invalid reference 42 in Lexicon "com.example.bad", expected a string'
+    );
+    expect(() =>
+      fromLexicon(withProperty({ type: "union", refs: ["#main", null] }))
+    ).toThrow(
+      'Invalid reference null in Lexicon "com.example.bad", expected a string'
+    );
+  });
+
   it("should produce safe identifiers", () => {
     expect(toIdentifier("main")).toBe("main");
     expect(toIdentifier("default")).toBe("_default");
@@ -164,4 +259,97 @@ describe("fromLexicon", () => {
       "ComAtprotoRepoStrongRef"
     );
   });
+
+  it("should escape every name a module cannot declare", () => {
+    // A generated module is strict mode code, so besides the reserved words a definition named `public` or `eval` generated `export const public = ...`, a syntax error that broke the build of every module importing it. The list is ECMA-262's, not the implementation's: the `ReservedWord` list of §12.7.2, and the names §13.1.1 forbids in strict mode code and in a module.
+    const words = [
+      "await",
+      "break",
+      "case",
+      "catch",
+      "class",
+      "const",
+      "continue",
+      "debugger",
+      "default",
+      "delete",
+      "do",
+      "else",
+      "enum",
+      "export",
+      "extends",
+      "false",
+      "finally",
+      "for",
+      "function",
+      "if",
+      "import",
+      "in",
+      "instanceof",
+      "new",
+      "null",
+      "return",
+      "super",
+      "switch",
+      "this",
+      "throw",
+      "true",
+      "try",
+      "typeof",
+      "var",
+      "void",
+      "while",
+      "with",
+      "yield",
+      "implements",
+      "interface",
+      "let",
+      "package",
+      "private",
+      "protected",
+      "public",
+      "static",
+      "arguments",
+      "eval"
+    ];
+    const refs = (prefix: string): Record<string, LexRef> =>
+      Object.fromEntries(
+        words.map((word): [string, LexRef] => [
+          word,
+          { type: "ref", ref: `${prefix}#${word}` }
+        ])
+      );
+    const reserved: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.reserved",
+      defs: {
+        // References from another definition of the same document.
+        main: { type: "object", properties: refs("") },
+        ...Object.fromEntries(
+          words.map((word) => [word, { type: "string", maxLength: 8 }] as const)
+        )
+      }
+    };
+    // References from another document.
+    const user: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.reservedUser",
+      defs: {
+        main: { type: "object", properties: refs("com.example.reserved") }
+      }
+    };
+    const config = { valiconImport: "../../index.js" };
+    const generated = fromLexicon(reserved, config);
+    expect(generated).toContain("export const _public = ");
+    expect(generated).toContain("public: v.optional(_public)");
+    expect(fromLexicon(user, config)).toContain(
+      "public: v.optional(v.lazy(() => ComExampleReserved._public))"
+    );
+    expect(
+      typeCheck({
+        "com.example.reserved.ts": generated,
+        "com.example.reservedUser.ts": fromLexicon(user, config)
+      })
+    ).toStrictEqual([]);
+  }, 30_000);
 });

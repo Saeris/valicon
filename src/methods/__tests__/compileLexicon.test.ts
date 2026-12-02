@@ -1,5 +1,8 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import * as v from "valibot";
+import postJson from "../../__tests__/fixtures/lexicons/app.bsky.feed.post.json" with { type: "json" };
+import facetJson from "../../__tests__/fixtures/lexicons/app.bsky.richtext.facet.json" with { type: "json" };
+import strongRefJson from "../../__tests__/fixtures/lexicons/com.atproto.repo.strongRef.json" with { type: "json" };
 import {
   readLexiconFixture,
   readLexiconFixtures,
@@ -368,6 +371,39 @@ describe("compileLexicon", () => {
     expect(() => v.parse(main, { missingDef: {} })).toThrow(
       'Unresolved reference "com.example.endpoint#missing"'
     );
+  });
+
+  it("should compile Lexicons imported from JSON without a cast", () => {
+    // TypeScript widens every literal in a JSON module, so an imported document's `lexicon` is a `number` and every `type` a `string`. `LexiconDoc` stays strict for documents written by hand, so the compilers have to accept the widened shape, or every project that imports its Lexicon files has to cast them, which hides real mistakes too.
+    expectTypeOf(postJson).not.toExtend<LexiconDoc>();
+    const { main } = compileLexicon(postJson, { resolve: resolvePlaceholder });
+    if (main?.kind !== "schema") {
+      throw new Error("expected a schema");
+    }
+    expect(v.parse(main, samplePost)).toStrictEqual(samplePost);
+    // References between imported documents resolve as they do for any other set.
+    const set = compileLexicons([postJson, strongRefJson, facetJson], {
+      resolve: resolvePlaceholder
+    });
+    const post = mainSchema(set, "app.bsky.feed.post");
+    expect(v.parse(post, samplePost)).toStrictEqual(samplePost);
+    expect(
+      v.safeParse(post, {
+        ...samplePost,
+        reply: { ...samplePost.reply, root: { uri: "x", cid: "x" } }
+      }).success
+    ).toBe(false);
+  });
+
+  it("should name the malformed document in a set", () => {
+    // A project compiles all of its Lexicons in one call, so an error that does not name the document leaves the reader to search every file.
+    expect(() =>
+      compileLexicons([
+        endpoint,
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a document from `JSON.parse()` is typed `any`
+        { lexicon: 1, id: "com.example.broken" } as LexiconDoc
+      ])
+    ).toThrow('Missing the "defs" object of Lexicon "com.example.broken"');
   });
 
   it("should respect the object mode", () => {

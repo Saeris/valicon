@@ -1,6 +1,7 @@
 import type {
   LexArray,
   LexiconDoc,
+  LexiconJsonDoc,
   LexObject,
   LexObjectProperty,
   LexPermission,
@@ -275,6 +276,12 @@ function values(items: ReadonlyArray<number | string>): ArrayExpr {
  * @returns The expression.
  */
 function refExpr(ref: string, context: Context): Expr {
+  // Only a document's envelope is checked before it is built, so a reference from JSON may be anything.
+  if (typeof ref !== "string") {
+    throw new TypeError(
+      `Invalid reference ${JSON.stringify(ref)} in Lexicon "${context.doc.id}", expected a string`
+    );
+  }
   const { nsid, name } = splitLexRef(ref);
   if (nsid === "" || nsid === context.doc.id) {
     if (!(name in context.doc.defs)) {
@@ -317,7 +324,9 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       if (def.format) {
         const action = FORMAT_ACTIONS[def.format];
         if (!action) {
-          throw new Error(`Unknown string format "${def.format}"`);
+          throw new Error(
+            `Unknown string format "${def.format}" in Lexicon "${context.doc.id}"`
+          );
         }
         actions.push(call(action));
       }
@@ -408,7 +417,7 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
     }
     default: {
       throw new Error(
-        `Unsupported Lexicon type "${(def as { type: string }).type}"`
+        `Unsupported Lexicon type "${(def as { type: string }).type}" in Lexicon "${context.doc.id}"`
       );
     }
   }
@@ -815,7 +824,7 @@ function defExpr(def: LexUserType, name: string, context: Context): Expr {
     }
     default: {
       throw new Error(
-        `Unsupported Lexicon definition type "${(def as { type: string }).type}"`
+        `Unsupported Lexicon definition type "${(def as { type: string }).type}" for "${name}" in Lexicon "${context.doc.id}"`
       );
     }
   }
@@ -833,6 +842,33 @@ function visit(name: string, context: Context): void {
     const expr = defExpr(context.doc.defs[name]!, name, context);
     context.state.set(name, "done");
     context.defs.push({ name, expr });
+  }
+}
+
+/**
+ * Checks the fields of a document that the rest of it is read through, so that a malformed document, such as one imported from JSON, fails with an error that names it instead of deep inside the build. The definitions are not checked here: the build rejects unknown types and malformed references as it reaches them.
+ *
+ * @param doc The Lexicon document.
+ */
+export function assertLexiconDoc(
+  doc: LexiconDoc | LexiconJsonDoc
+): asserts doc is LexiconDoc {
+  // A document from `JSON.parse()` is typed `any`, so none of these fields is guaranteed by its type.
+  if (typeof doc.id !== "string") {
+    throw new TypeError('Missing the "id" of a Lexicon document');
+  }
+  if (doc.lexicon !== 1) {
+    throw new Error(
+      `Unsupported Lexicon version ${JSON.stringify(doc.lexicon)} in Lexicon "${doc.id}"`
+    );
+  }
+  if (
+    typeof doc.defs !== "object" ||
+    // oxlint-disable-next-line typescript/no-unnecessary-condition -- `typeof null` is "object", and a document from `JSON.parse()` can hold a null `defs`
+    doc.defs === null ||
+    Array.isArray(doc.defs)
+  ) {
+    throw new TypeError(`Missing the "defs" object of Lexicon "${doc.id}"`);
   }
 }
 

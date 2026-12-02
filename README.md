@@ -160,7 +160,7 @@ writeFileSync("src/lexicons/app.bsky.feed.post.ts", fromLexicon(doc));
 
 References to other documents are imported from sibling modules named after their NSID (`./com.atproto.repo.strongRef.js`); pass `resolveImport` to change that. Definitions are generated with `object()` and `record()`, which keep unknown fields so that records written against a newer version of a Lexicon still validate, as the evolution rules expect; `objectMode: "strip"` or `"strict"` switch them (and inline XRPC bodies) to the `v.object()` or `v.strictObject()` behavior.
 
-When you would rather not commit generated code, `compileLexicon()` builds the same schemas in memory, and `compileLexicons()` resolves references between a set of documents:
+When you would rather not commit generated code, `compileLexicon()` builds the same schemas in memory, and `compileLexicons()` resolves references between a set of documents. Both, like `fromLexicon()`, accept a document imported from a JSON file as it is, without a cast, and throw an error naming the document when it is malformed:
 
 ```ts
 import * as v from "valibot";
