@@ -4,7 +4,9 @@ import {
   authManageBoxes,
   box,
   count,
+  invite,
   kitchenSink,
+  note,
   pointer,
   syntheticLexicons
 } from "../../__tests__/fixtures/synthetic.js";
@@ -80,6 +82,24 @@ describe("fromLexicon", () => {
     expect(fromLexicon(box)).toMatchSnapshot();
     expect(fromLexicon(pointer)).toContain(
       "space: v.pipe(v.string(), lex.spaceRef())"
+    );
+    // A document written for `@atproto/lexicon` 0.7 may leave out the `key` that `space()` now requires. Generating it must not fail the whole folder: the missing key shows up as a type error in the generated module instead.
+    expect(
+      fromLexicon({
+        lexicon: 1,
+        id: "com.example.bare",
+        defs: { main: { type: "space", collections: [] } }
+      })
+    ).toContain(
+      'export const main = lex.space("com.example.bare", { collections: [] });'
+    );
+  });
+
+  it("should generate defaults without an optional wrapper and the description of a record's object", () => {
+    // A required property and a named definition have no `v.optional()` to hold their default, and a record's object can have a description apart from the record's. The generated module has to keep all of them, so that it converts back to the same Lexicon.
+    expect(fromLexicon(invite)).toMatchSnapshot();
+    expect(fromLexicon(note)).toContain(
+      '{ key: "tid", objectDescription: "A short note." }'
     );
   });
 

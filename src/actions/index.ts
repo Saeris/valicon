@@ -4,6 +4,7 @@ export * from "./atUri.js";
 export * from "./cid.js";
 export * from "./datetime.js";
 export * from "./decodedBytes.js";
+export * from "./defaultValue.js";
 export * from "./did.js";
 export * from "./didPlc.js";
 export * from "./didWeb.js";

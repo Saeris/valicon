@@ -219,6 +219,66 @@ export const authManageBoxes: LexiconDoc = {
   }
 };
 
+/**
+ * A record with defaults that Valibot has no `v.optional()` wrapper to hold, as in `com.atproto.server.createInviteCodes` and lexicon.community's calendar Lexicons: on required properties, one of them nullable, and on named primitive definitions that a property references. Its object also has a description of its own, apart from the record's, as lexicon.community's book Lexicons do.
+ */
+export const invite: LexiconDoc = {
+  lexicon: 1,
+  id: "com.example.invite",
+  defs: {
+    main: {
+      type: "record",
+      description: "An invitation to an event.",
+      key: "tid",
+      record: {
+        type: "object",
+        description: "Who is invited, and how many seats they hold.",
+        required: ["status", "seats", "plusOne", "note", "mode"],
+        nullable: ["note"],
+        properties: {
+          status: {
+            type: "string",
+            default: "pending",
+            knownValues: ["pending", "accepted", "declined"]
+          },
+          seats: { type: "integer", minimum: 1, default: 1 },
+          plusOne: { type: "boolean", default: false },
+          note: { type: "string", default: "" },
+          mode: { type: "ref", ref: "#mode" },
+          capacity: { type: "ref", ref: "#capacity" }
+        }
+      }
+    },
+    mode: {
+      type: "string",
+      description: "How guests attend.",
+      default: "inperson",
+      knownValues: ["hybrid", "inperson", "virtual"]
+    },
+    capacity: { type: "integer", minimum: 0, default: 100 },
+    listed: { type: "boolean", default: true }
+  }
+};
+
+/**
+ * A record that describes only its object, so the description has to stay there rather than move to the record.
+ */
+export const note: LexiconDoc = {
+  lexicon: 1,
+  id: "com.example.note",
+  defs: {
+    main: {
+      type: "record",
+      key: "tid",
+      record: {
+        type: "object",
+        description: "A short note.",
+        properties: { text: { type: "string" } }
+      }
+    }
+  }
+};
+
 export const syntheticLexicons: LexiconDoc[] = [
   kitchenSink,
   ping,
@@ -228,5 +288,7 @@ export const syntheticLexicons: LexiconDoc[] = [
   feed,
   box,
   pointer,
-  authManageBoxes
+  authManageBoxes,
+  invite,
+  note
 ];
