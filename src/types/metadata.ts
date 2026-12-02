@@ -22,6 +22,10 @@ export interface BaseLexiconMetadata {
    * Object definitions carry this in their `$type` entry instead.
    */
   readonly id?: string;
+  /**
+   * The default value of a string, integer or boolean that has no `v.optional()` wrapper to hold it, such as a required property or a named definition.
+   */
+  readonly default?: boolean | number | string;
 }
 
 /**
@@ -30,6 +34,10 @@ export interface BaseLexiconMetadata {
 export interface RecordLexiconMetadata extends BaseLexiconMetadata {
   readonly type: "record";
   readonly key?: RecordKeyType;
+  /**
+   * The description of the record's object (`record.description` in the Lexicon), as opposed to the description of the record definition.
+   */
+  readonly objectDescription?: string;
 }
 
 /**

@@ -594,6 +594,60 @@ export const main = lex.subscription("com.atproto.sync.subscribeRepos", {
 "
 `;
 
+exports[`fromLexicon > should generate defaults without an optional wrapper and the description of a record's object 1`] = `
+"// Generated from the com.example.invite Lexicon by Valicon. Do not edit.
+import * as v from "valibot";
+import * as lex from "@saeris/valicon";
+
+/**
+ * How guests attend.
+ */
+export const mode = v.pipe(
+  v.string(),
+  lex.knownValues(["hybrid", "inperson", "virtual"]),
+  v.description("How guests attend."),
+  lex.defaultValue("inperson"),
+  lex.id("com.example.invite#mode")
+);
+
+export const capacity = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(0),
+  lex.defaultValue(100),
+  lex.id("com.example.invite#capacity")
+);
+
+/**
+ * An invitation to an event.
+ */
+export const main = v.pipe(
+  lex.record(
+    "com.example.invite",
+    {
+      status: v.pipe(
+        v.string(),
+        lex.knownValues(["pending", "accepted", "declined"]),
+        lex.defaultValue("pending")
+      ),
+      seats: v.pipe(v.number(), v.integer(), v.minValue(1), lex.defaultValue(1)),
+      plusOne: v.pipe(v.boolean(), lex.defaultValue(false)),
+      note: v.nullable(v.pipe(v.string(), lex.defaultValue(""))),
+      mode: mode,
+      capacity: v.optional(capacity)
+    },
+    {
+      key: "tid",
+      objectDescription: "Who is invited, and how many seats they hold."
+    }
+  ),
+  v.description("An invitation to an event.")
+);
+
+export const listed = v.pipe(v.boolean(), lex.defaultValue(true), lex.id("com.example.invite#listed"));
+"
+`;
+
 exports[`fromLexicon > should generate permission sets 1`] = `
 "// Generated from the com.example.authManageBoxes Lexicon by Valicon. Do not edit.
 import * as v from "valibot";

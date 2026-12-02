@@ -174,7 +174,7 @@ describe("compileLexicon", () => {
       collections: ["com.example.item", "org.example.note"]
     });
     expect(spaces["com.example.item"]!.main!.kind).toBe("schema");
-    // The alpha's `@atproto/lexicon` only requires `collections`, so a declaration without a key compiles too.
+    // `space()` requires a `key`, as `@atproto/lex-document` 0.2.0 does, but `@atproto/lexicon` 0.7 only requires `collections` and documents were published against it, so a declaration without a key still compiles.
     expect(
       compileLexicon({
         lexicon: 1,

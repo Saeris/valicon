@@ -73,6 +73,7 @@ v.parse(follow, {
 | `uri()`          | `uri`           | Any URI with a scheme                                           |
 | `accept()`       |                 | A MIME type against an `accept` list such as `["image/*"]`      |
 | `knownValues()`  | `knownValues`   | Nothing. Records suggested values as metadata                   |
+| `defaultValue()` | `default`       | Nothing. Records a default value as metadata                    |
 | `id()`           |                 | Nothing. Names a non-object definition so it can be referenced  |
 
 The underlying regexes are exported too (`DID_REGEX`, `HANDLE_REGEX`, ...), as is `parseAtUri()`.
@@ -96,7 +97,7 @@ A blob's `ref` must be a CID with the raw codec (`bafkrei...`), as atproto's own
 
 `query()`, `procedure()` and `subscription()` describe XRPC endpoints. They are plain descriptors holding the `parameters`, `input`, `output` and `message` schemas you validate requests and responses with.
 
-`space()` describes a space type declaration from the Spaces alpha the same way: `space("com.example.forum", { key: "any", collections: ["com.example.post"] })` names a kind of space and the record collections recommended for it, and `toLexicon()` turns it into a `space` definition. Only `collections` is required, as in the alpha's `@atproto/lexicon`, although the field guide describes `key` as required too.
+`space()` describes a space type declaration from the Spaces alpha the same way: `space("com.example.forum", { key: "any", collections: ["com.example.post"] })` names a kind of space and the record collections recommended for it, and `toLexicon()` turns it into a `space` definition. `key` and `collections` are required, as they are in `@atproto/lex-document` 0.2.0 and the field guide, and `toLexicon()` throws on a space without a `key`. The older `@atproto/lexicon` 0.7 treats `key` as optional, so `compileLexicon()` and `fromLexicon()` still read a document written without one.
 
 `permissionSet()` describes a [permission set](https://atproto.com/specs/permission), the bundle of OAuth permissions a client requests with an `include:` scope: `permissionSet("com.example.authManage", { title: "Manage things", permissions: [{ type: "permission", resource: "repo", collection: ["com.example.thing"] }] })`. Each permission's parameters (`collection`, `action`, `lxm`, `aud`, `inheritAud`, and the Spaces alpha's `spaceType`, `authority`, `skey` and `manage`) are passed through as written, as `@atproto/lexicon` does: which resources and parameters a set may use is checked by the authorization server, not by Valicon.
 

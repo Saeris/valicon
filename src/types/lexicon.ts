@@ -285,7 +285,7 @@ export interface LexRecord {
 /**
  * Lexicon `space` type, from the atproto Spaces alpha. Declares a kind of permissioned space and the record collections recommended for it. `key` is the recommended space key scheme, written like a record key scheme, and `title:lang` holds translations of `title` keyed by language tag.
  *
- * Hint: The alpha's `@atproto/lexicon` treats `key` as optional, while the Spaces field guide describes it as required.
+ * Hint: `key` is optional here so that documents written for `@atproto/lexicon` 0.7, which treats it as optional, can still be read. `@atproto/lex-document` 0.2.0 and the Spaces field guide require it, and so does `space()`.
  */
 export interface LexSpace {
   readonly type: "space";

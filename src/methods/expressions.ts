@@ -437,6 +437,37 @@ function arrayExpr(def: LexArray, context: Context): Expr {
 }
 
 /**
+ * Returns the default value of a Lexicon type as a list of zero or one value expressions.
+ *
+ * @param def The Lexicon type.
+ *
+ * @returns The default value expressions.
+ */
+function defaultArgs(def: LexObjectProperty): ValueExpr[] {
+  return (def.type === "string" ||
+    def.type === "integer" ||
+    def.type === "boolean") &&
+    def.default !== void 0
+    ? [value(def.default)]
+    : [];
+}
+
+/**
+ * Appends a `defaultValue()` action for a default that has no `v.optional()` wrapper to hold it, if any.
+ *
+ * @param expr The schema expression.
+ * @param def The Lexicon type.
+ *
+ * @returns The expression.
+ */
+function withDefaultValue(expr: Expr, def: LexObjectProperty): Expr {
+  return pipe(
+    expr,
+    defaultArgs(def).map((arg) => call("lex.defaultValue", arg))
+  );
+}
+
+/**
  * Wraps a property expression according to its `required`, `nullable` and
  * `default` settings.
  *
@@ -453,25 +484,16 @@ function wrapProperty(
   required: boolean,
   nullable: boolean
 ): Expr {
-  const defaultArgs: Expr[] = [];
-  if (
-    (def.type === "string" ||
-      def.type === "integer" ||
-      def.type === "boolean") &&
-    def.default !== void 0
-  ) {
-    defaultArgs.push(value(def.default));
-  }
   if (!required && nullable) {
-    return call("v.nullish", expr, ...defaultArgs);
+    return call("v.nullish", expr, ...defaultArgs(def));
   }
   if (!required) {
-    return call("v.optional", expr, ...defaultArgs);
+    return call("v.optional", expr, ...defaultArgs(def));
   }
   if (nullable) {
-    return call("v.nullable", expr);
+    return call("v.nullable", withDefaultValue(expr, def));
   }
-  return expr;
+  return withDefaultValue(expr, def);
 }
 
 /**
@@ -525,9 +547,13 @@ function objectExpr(
   if (typeName === null) {
     return describe(call(context.objectCallee, entries), def.description);
   }
-  // Named definitions use the Valicon helpers, which add the `$type` entry.
+  // Named definitions use the Valicon helpers, which add the `$type` entry. A record's own description is added by `recordExpr()`, so the description of its object is kept as an option.
   const opts = options([
     ["key", typeRequired ? optionalValue(key) : void 0],
+    [
+      "objectDescription",
+      typeRequired ? optionalValue(def.description) : void 0
+    ],
     ["mode", optionalValue(context.objectMode)]
   ]);
   return describe(
@@ -537,7 +563,7 @@ function objectExpr(
       entries,
       ...(opts.entries.length > 0 ? [opts] : [])
     ),
-    def.description
+    typeRequired ? void 0 : def.description
   );
 }
 
@@ -783,7 +809,9 @@ function defExpr(def: LexUserType, name: string, context: Context): Expr {
     case "integer":
     case "string":
     case "unknown": {
-      return pipe(typeExpr(def, context), [call("lex.id", value(ref))]);
+      return pipe(withDefaultValue(typeExpr(def, context), def), [
+        call("lex.id", value(ref))
+      ]);
     }
     default: {
       throw new Error(

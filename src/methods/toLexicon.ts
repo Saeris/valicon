@@ -872,6 +872,59 @@ function convertInline(
 }
 
 /**
+ * Attaches a default value to a Lexicon type, if the type can have one.
+ *
+ * @param def The Lexicon type.
+ * @param defaultValue The default value.
+ * @param key The property key or definition name, for the error message.
+ * @param context The conversion context.
+ *
+ * @returns The Lexicon type.
+ */
+function withDefault(
+  def: LexObjectProperty,
+  defaultValue: unknown,
+  key: string,
+  context: Context
+): LexObjectProperty {
+  if (def.type === "string" && typeof defaultValue === "string") {
+    return { ...def, default: defaultValue };
+  }
+  if (def.type === "integer" && typeof defaultValue === "number") {
+    return { ...def, default: defaultValue };
+  }
+  if (def.type === "boolean" && typeof defaultValue === "boolean") {
+    return { ...def, default: defaultValue };
+  }
+  handleError(
+    `Only string, integer and boolean properties can have a default value, not "${key}".`,
+    context.config
+  );
+  return def;
+}
+
+/**
+ * Converts a schema to a Lexicon type without checking whether it is a reference, keeping a default value recorded with `defaultValue()`.
+ *
+ * @param schema The schema to convert.
+ * @param key The property key or definition name.
+ * @param context The conversion context.
+ *
+ * @returns The Lexicon type.
+ */
+function convertInlineWithDefault(
+  schema: GenericSchema,
+  key: string,
+  context: Context
+): LexObjectProperty {
+  const def = convertInline(schema, key, context);
+  const defaultValue = getLexiconMetadata(schema)?.default;
+  return defaultValue === void 0
+    ? def
+    : withDefault(def, defaultValue, key, context);
+}
+
+/**
  * Converts a schema used as a property, array item or body to a Lexicon type.
  *
  * @param schema The schema to convert.
@@ -893,7 +946,7 @@ function convertValue(
       getDescription(actions)
     );
   }
-  return convertInline(schema, key, context);
+  return convertInlineWithDefault(schema, key, context);
 }
 
 /**
@@ -997,22 +1050,7 @@ function convertEntries(
         }
       }
       if (unwrapped.hasDefault) {
-        const { defaultValue } = unwrapped;
-        if (def.type === "string" && typeof defaultValue === "string") {
-          def = { ...def, default: defaultValue };
-        } else if (def.type === "integer" && typeof defaultValue === "number") {
-          def = { ...def, default: defaultValue };
-        } else if (
-          def.type === "boolean" &&
-          typeof defaultValue === "boolean"
-        ) {
-          def = { ...def, default: defaultValue };
-        } else {
-          handleError(
-            `Only string, integer and boolean properties can have a default value, not "${key}".`,
-            context.config
-          );
-        }
+        def = withDefault(def, unwrapped.defaultValue, key, context);
       }
       properties.set(key, def);
     }
@@ -1251,11 +1289,18 @@ function convertXrpc(
  * Converts a space definition.
  *
  * @param definition The space definition.
+ * @param context The conversion context.
  *
  * @returns The Lexicon space.
  */
-function convertSpace(definition: SpaceDefinition): LexSpace {
+function convertSpace(definition: SpaceDefinition, context: Context): LexSpace {
   const titles = definition["title:lang"];
+  if (!definition.key) {
+    handleError(
+      `The space "${definition.id}" needs a "key", the recommended space key scheme ("tid", "nsid", "any" or "literal:<value>"). @atproto/lex-document requires it.`,
+      context.config
+    );
+  }
   return {
     type: "space",
     ...(definition.description ? { description: definition.description } : {}),
@@ -1307,7 +1352,7 @@ function convertDefinition(
 ): LexUserType {
   if (isDefinition(definition)) {
     if (definition.type === "space") {
-      return convertSpace(definition);
+      return convertSpace(definition, context);
     }
     return definition.type === "permission-set"
       ? convertPermissionSet(definition)
@@ -1319,6 +1364,7 @@ function convertDefinition(
   const base = resolveLazy(deep.base);
   if (metadata?.type === "record") {
     const key = prop(metadata, "key");
+    const objectDescription = prop(metadata, "objectDescription");
     if (!isObjectLike(base)) {
       handleError("Records must wrap an object schema.", context.config);
       return { type: "record", record: { type: "object", properties: {} } };
@@ -1327,7 +1373,11 @@ function convertDefinition(
       type: "record",
       ...(description === null ? {} : { description }),
       ...(typeof key === "string" && isRecordKeyType(key) ? { key } : {}),
-      record: convertObject(base, null, context)
+      record: convertObject(
+        base,
+        typeof objectDescription === "string" ? objectDescription : null,
+        context
+      )
     };
   }
   if (metadata?.type === "token") {
@@ -1343,7 +1393,7 @@ function convertDefinition(
   ) {
     return convertObject(base, description, context);
   }
-  const converted = convertInline(definition, name, context);
+  const converted = convertInlineWithDefault(definition, name, context);
   if (converted.type === "ref" || converted.type === "union") {
     handleError(
       `The definition "${name}" cannot be a reference or union.`,

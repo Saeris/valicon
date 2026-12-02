@@ -5,6 +5,7 @@ import {
   atUri,
   cid,
   datetime,
+  defaultValue,
   did,
   id,
   knownValues,
@@ -27,6 +28,7 @@ import {
   union,
   unknown
 } from "../../schemas/index.js";
+import { compileLexicon } from "../compileLexicon.js";
 import { toLexicon } from "../toLexicon.js";
 
 /**
@@ -218,7 +220,7 @@ describe("toLexicon", () => {
   });
 
   it("should emit space type declarations and space references", () => {
-    // A protocol built on the Spaces alpha describes its space types in Valicon like its records, so they have to come back out as Lexicon. Only `collections` is required, as in the alpha's `@atproto/lexicon`.
+    // A protocol built on the Spaces alpha describes its space types in Valicon like its records, so they have to come back out as Lexicon.
     expect(
       toLexicon(
         space("com.example.box", {
@@ -244,8 +246,9 @@ describe("toLexicon", () => {
       }
     });
     expect(
-      toLexicon(space("com.example.box", { collections: [] })).defs.main
-    ).toStrictEqual({ type: "space", collections: [] });
+      toLexicon(space("com.example.box", { key: "any", collections: [] })).defs
+        .main
+    ).toStrictEqual({ type: "space", key: "any", collections: [] });
     expect(
       toLexicon(
         object("com.example.pointer", {
@@ -257,6 +260,22 @@ describe("toLexicon", () => {
       required: ["space"],
       properties: { space: { type: "string", format: "space-ref" } }
     });
+  });
+
+  it("should refuse to emit a space without a key", () => {
+    // `@atproto/lex-document` 0.2.0 rejects a space definition without a `key`, so a document Valicon wrote without one would not load in current atproto tooling. A definition compiled from an older document can still lack it, which its type allows, so the check has to happen here.
+    const keyless = compileLexicon({
+      lexicon: 1,
+      id: "com.example.bare",
+      defs: { main: { type: "space", collections: [] } }
+    }).main!;
+    expect(() => toLexicon(keyless)).toThrow(
+      'The space "com.example.bare" needs a "key"'
+    );
+    // Asking to ignore errors still writes the rest of the declaration, as it does for every other error.
+    expect(toLexicon(keyless, { errorMode: "ignore" }).defs.main).toStrictEqual(
+      { type: "space", collections: [] }
+    );
   });
 
   it("should emit permission sets", () => {
@@ -420,6 +439,70 @@ describe("toLexicon", () => {
         }
       }
     });
+  });
+
+  it("should keep defaults that have no optional wrapper and the description of a record's object", () => {
+    // Published Lexicons put a default on required properties (`codeCount` in com.atproto.server.createInviteCodes) and on named string definitions (`mode` in community.lexicon.calendar.event), and describe a record's object apart from the record (community.lexicon.media.book.edition). A project that keeps such a Lexicon in Valicon has to publish it again unchanged.
+    const mode = v.pipe(
+      v.string(),
+      knownValues(["hybrid", "inperson", "virtual"]),
+      v.description("How guests attend."),
+      defaultValue("inperson"),
+      id("com.example.event#mode")
+    );
+    const event = v.pipe(
+      record(
+        "com.example.event",
+        {
+          seats: v.pipe(v.number(), v.integer(), defaultValue(1)),
+          open: v.nullable(v.pipe(v.boolean(), defaultValue(true))),
+          mode,
+          venueMode: v.optional(mode)
+        },
+        { key: "tid", objectDescription: "What the event is." }
+      ),
+      v.description("A calendar event.")
+    );
+    expect(toLexicon({ main: event, mode })).toStrictEqual({
+      lexicon: 1,
+      id: "com.example.event",
+      defs: {
+        main: {
+          type: "record",
+          description: "A calendar event.",
+          key: "tid",
+          record: {
+            type: "object",
+            description: "What the event is.",
+            required: ["seats", "open", "mode"],
+            nullable: ["open"],
+            properties: {
+              seats: { type: "integer", default: 1 },
+              open: { type: "boolean", default: true },
+              // The default belongs to the definition, so the references to it do not repeat it.
+              mode: { type: "ref", ref: "#mode" },
+              venueMode: { type: "ref", ref: "#mode" }
+            }
+          }
+        },
+        mode: {
+          type: "string",
+          description: "How guests attend.",
+          default: "inperson",
+          knownValues: ["hybrid", "inperson", "virtual"]
+        }
+      }
+    });
+    // A default on a type that cannot have one is an error, wherever it is recorded.
+    expect(() =>
+      toLexicon(
+        thing({
+          photo: v.pipe(blob(), v.metadata({ lexicon: { default: "none" } }))
+        })
+      )
+    ).toThrow(
+      'Only string, integer and boolean properties can have a default value, not "photo".'
+    );
   });
 
   it("should fail loudly for schemas Lexicon cannot express", () => {

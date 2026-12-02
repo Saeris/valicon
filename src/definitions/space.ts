@@ -11,7 +11,7 @@ export interface SpaceConfig {
   /**
    * The recommended space key scheme, written like a record key scheme: `tid`, `nsid`, `any` or `literal:<value>`.
    */
-  readonly key?: RecordKeyType;
+  readonly key: RecordKeyType;
   /**
    * A short name for the space type, 1 to 64 characters.
    */
@@ -29,7 +29,7 @@ export interface SpaceConfig {
 /**
  * Space definition interface.
  */
-export interface SpaceDefinition extends SpaceConfig {
+export interface SpaceDefinition extends Omit<SpaceConfig, "key"> {
   /**
    * The definition kind.
    */
@@ -42,6 +42,10 @@ export interface SpaceDefinition extends SpaceConfig {
    * The NSID of the space type.
    */
   readonly id: string;
+  /**
+   * The recommended space key scheme. Missing only when the definition was compiled from a document written before `key` was required.
+   */
+  readonly key?: RecordKeyType;
 }
 
 /**
@@ -51,7 +55,7 @@ export interface SpaceDefinition extends SpaceConfig {
  *
  * Hint: Definitions are plain descriptors, not Valibot schemas. They exist so that `toLexicon()` can emit a complete Lexicon document. The collections are a recommendation for clients and do not restrict what a space may hold.
  *
- * Hint: The alpha's `@atproto/lexicon` treats `key` as optional, which is followed here, while the Spaces field guide describes it as required.
+ * Hint: `key` is required, as it is in `@atproto/lex-document` 0.2.0 and the Spaces field guide. The older `@atproto/lexicon` 0.7 still treats it as optional, so `compileLexicon()` and `fromLexicon()` still read a document without one, but `toLexicon()` refuses to emit a space definition that lacks it.
  *
  * @param id The NSID of the space type.
  * @param config The space config.

@@ -31,6 +31,10 @@ export interface RecordOptions<
    * single-record collections such as profiles.
    */
   readonly key?: RecordKeyType;
+  /**
+   * A description of the record's object, which a Lexicon keeps apart from the description of the record definition. Most Lexicons describe only the record, with `v.description()`.
+   */
+  readonly objectDescription?: string;
 }
 
 /**
@@ -65,6 +69,8 @@ export type RecordSchema<
  * Hint: The `key` option records how records of this collection are named.
  * Like `object()`, this keeps unknown properties unless `mode` says
  * otherwise. Add a description with `v.pipe(record(...), v.description())`.
+ *
+ * Hint: The `objectDescription` option describes the record's object, which a Lexicon can describe separately from the record definition.
  *
  * @param id The NSID of the record collection.
  * @param entries The object entries.
