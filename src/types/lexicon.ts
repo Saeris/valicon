@@ -367,3 +367,16 @@ export interface LexiconDoc {
   readonly description?: string;
   readonly defs: Readonly<Record<string, LexUserType>>;
 }
+
+/**
+ * A Lexicon document as a JSON import types it. TypeScript widens every literal in a JSON module, so `lexicon` arrives as `number` and each definition's `type` as `string`, neither of which `LexiconDoc` accepts. `compileLexicon()`, `compileLexicons()` and `fromLexicon()` accept this shape as well as `LexiconDoc`, and check the document as they read it.
+ *
+ * Hint: Type the documents you write by hand as `LexiconDoc`, which keeps them checked.
+ */
+export interface LexiconJsonDoc {
+  readonly lexicon: number;
+  readonly id: string;
+  readonly revision?: number;
+  readonly description?: string;
+  readonly defs: Readonly<Record<string, { readonly type: string }>>;
+}

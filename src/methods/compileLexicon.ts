@@ -36,9 +36,14 @@ import {
   union,
   unknown
 } from "../schemas/index.js";
-import type { LexiconDoc } from "../types/index.js";
+import type { LexiconDoc, LexiconJsonDoc } from "../types/index.js";
 import { joinLexRef } from "../utils/index.js";
-import { type BuildConfig, buildLexicon, type Expr } from "./expressions.js";
+import {
+  assertLexiconDoc,
+  type BuildConfig,
+  buildLexicon,
+  type Expr
+} from "./expressions.js";
 
 /**
  * A compiled definition: a Valibot schema, an XRPC definition, a space definition or a permission set definition.
@@ -243,9 +248,10 @@ function evaluate(expr: Expr, environment: Environment): unknown {
  * @returns The compiled definitions.
  */
 export function compileLexicon(
-  doc: LexiconDoc,
+  doc: LexiconDoc | LexiconJsonDoc,
   config?: CompileLexiconConfig
 ): Record<string, CompiledDefinition> {
+  assertLexiconDoc(doc);
   const environment: Environment = {
     // A Map keeps the accumulator in one hidden class however many
     // definitions a document has.
@@ -284,7 +290,7 @@ export function compileLexicon(
  * @returns The compiled definitions of every document, keyed by NSID.
  */
 export function compileLexicons(
-  docs: readonly LexiconDoc[],
+  docs: ReadonlyArray<LexiconDoc | LexiconJsonDoc>,
   config?: CompileLexiconConfig
 ): Record<string, Record<string, CompiledDefinition>> {
   const byId = new Map(docs.map((doc) => [doc.id, doc]));
