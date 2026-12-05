@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 import * as v from "valibot";
 import postJson from "../../__tests__/fixtures/lexicons/app.bsky.feed.post.json" with { type: "json" };
 import facetJson from "../../__tests__/fixtures/lexicons/app.bsky.richtext.facet.json" with { type: "json" };
@@ -516,6 +516,20 @@ describe("compileLexicon", () => {
         { lexicon: 1, id: "com.example.broken" } as LexiconDoc
       ])
     ).toThrow('Missing the "defs" object of Lexicon "com.example.broken"');
+  });
+
+  it("should check string lengths without encoding or segmenting short strings", () => {
+    // Counting UTF-8 bytes and graphemes was most of the time spent validating real records, and most strings are far inside their limits. The compiled schema still enforces both limits exactly, which the post tests above check.
+    const encode = vi.spyOn(TextEncoder.prototype, "encode");
+    const segment = vi.spyOn(Intl.Segmenter.prototype, "segment");
+    try {
+      const post = schema("app.bsky.feed.post");
+      expect(v.safeParse(post, samplePost).success).toBe(true);
+      expect(encode).not.toHaveBeenCalled();
+      expect(segment).not.toHaveBeenCalled();
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it("should respect the object mode", () => {
