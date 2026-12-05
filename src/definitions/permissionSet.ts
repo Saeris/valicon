@@ -1,4 +1,4 @@
-import type { LexPermission } from "../types/index.js";
+import type { LexPermission } from "../types/lexicon.js";
 
 /**
  * Permission set config interface.

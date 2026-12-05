@@ -15,9 +15,10 @@ import {
   type SchemaWithPipe,
   string
 } from "valibot";
-import { accept, cid } from "../actions/index.js";
+import { accept } from "../actions/accept.js";
+import { cid } from "../actions/cid.js";
 import { RAW_CID_REGEX } from "../regex.js";
-import type { BlobLexiconMetadata } from "../types/index.js";
+import type { BlobLexiconMetadata } from "../types/metadata.js";
 import type { CidLinkSchema } from "./cidLink.js";
 
 /**

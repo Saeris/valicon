@@ -1,43 +1,40 @@
 import * as v from "valibot";
-import {
-  atIdentifier,
-  atUri,
-  cid,
-  datetime,
-  defaultValue,
-  did,
-  handle,
-  id,
-  knownValues,
-  language,
-  nsid,
-  recordKey,
-  spaceRef,
-  tid,
-  uri
-} from "../actions/index.js";
+import { atIdentifier } from "../actions/atIdentifier.js";
+import { atUri } from "../actions/atUri.js";
+import { cid } from "../actions/cid.js";
+import { datetime } from "../actions/datetime.js";
+import { defaultValue } from "../actions/defaultValue.js";
+import { did } from "../actions/did.js";
+import { handle } from "../actions/handle.js";
+import { id } from "../actions/id.js";
+import { knownValues } from "../actions/knownValues.js";
+import { language } from "../actions/language.js";
+import { nsid } from "../actions/nsid.js";
+import { recordKey } from "../actions/recordKey.js";
+import { spaceRef } from "../actions/spaceRef.js";
+import { tid } from "../actions/tid.js";
+import { uri } from "../actions/uri.js";
 import {
   permissionSet,
-  type PermissionSetDefinition,
+  type PermissionSetDefinition
+} from "../definitions/permissionSet.js";
+import { space, type SpaceDefinition } from "../definitions/space.js";
+import {
   procedure,
   query,
-  space,
-  type SpaceDefinition,
   subscription,
   type XrpcDefinition
-} from "../definitions/index.js";
-import {
-  blob,
-  bytes,
-  cidLink,
-  object,
-  record,
-  token,
-  union,
-  unknown
-} from "../schemas/index.js";
-import type { LexiconDoc, LexiconJsonDoc } from "../types/index.js";
-import { joinLexRef } from "../utils/index.js";
+} from "../definitions/xrpc.js";
+import { blob } from "../schemas/blob.js";
+import { bytes } from "../schemas/bytes.js";
+import { cidLink } from "../schemas/cidLink.js";
+import { object } from "../schemas/object.js";
+import { record } from "../schemas/record.js";
+import { token } from "../schemas/token.js";
+import { union } from "../schemas/union.js";
+import { unknown } from "../schemas/unknown.js";
+import type { LexiconDoc, LexiconJsonDoc } from "../types/lexicon.js";
+import { joinLexRef } from "../utils/lexRef.js";
 import {
   assertLexiconDoc,
   type BuildConfig,

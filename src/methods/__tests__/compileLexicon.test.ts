@@ -18,7 +18,7 @@ import {
   box,
   pointer
 } from "../../__tests__/fixtures/synthetic.js";
-import type { LexiconDoc, LexPermission } from "../../types/index.js";
+import type { LexiconDoc, LexPermission } from "../../types/lexicon.js";
 import { compileLexicon, compileLexicons } from "../compileLexicon.js";
 
 const endpoint: LexiconDoc = {

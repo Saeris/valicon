@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
 import { readInteropFixture } from "../../__tests__/fixtures/interop.js";
-import { encodeTid } from "../../utils/index.js";
+import { encodeTid } from "../../utils/base32.js";
 import { tid } from "../tid.js";
 
 describe("tid", () => {

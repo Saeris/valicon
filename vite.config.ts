@@ -1,9 +1,35 @@
 import { defineConfig } from "vite-plus";
-import { lint, fmt } from "@saeris/configs";
+import { lint, fmt, mergeLint } from "@saeris/configs";
 import manifest from "./package.json" with { type: "json" };
 
 export default defineConfig({
-  lint,
+  lint: mergeLint(lint, {
+    overrides: [
+      // Import each symbol from the file that defines it, never through an index file that re-exports it.
+      {
+        files: ["src/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  regex: "(^|/)index(\\.js)?$",
+                  message:
+                    "Import from the file that defines the symbol, not from an index file."
+                }
+              ]
+            }
+          ]
+        }
+      },
+      // The entry point and the index files are the re-exports the rule keeps everything else from using.
+      {
+        files: ["src/index.ts", "src/*/index.ts"],
+        rules: { "no-restricted-imports": "off" }
+      }
+    ]
+  }),
   fmt,
   // ── Tasks (Vite Task) ───────────────────────────────────────────────
   run: {

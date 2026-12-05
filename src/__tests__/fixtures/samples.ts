@@ -1,5 +1,6 @@
 import * as v from "valibot";
-import { joinLexRef, encodeBase32 } from "../../utils/index.js";
+import { encodeBase32 } from "../../utils/base32.js";
+import { joinLexRef } from "../../utils/lexRef.js";
 
 /**
  * Builds a syntactically valid CID of the atproto profile with a

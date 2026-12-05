@@ -12,12 +12,8 @@ import {
   getUnionOptions,
   resolveUnionOption
 } from "./schemas/union.js";
-import {
-  BASE32_ALPHABET,
-  encodeBase32,
-  encodeTid,
-  getLexiconMetadata
-} from "./utils/index.js";
+import { BASE32_ALPHABET, encodeBase32, encodeTid } from "./utils/base32.js";
+import { getLexiconMetadata } from "./utils/getLexiconMetadata.js";
 
 /**
  * Common MIME types grouped by their top-level type, used to satisfy `accept`

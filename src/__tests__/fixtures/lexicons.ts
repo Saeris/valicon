@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import type { LexiconDoc } from "../../types/index.js";
+import type { LexiconDoc } from "../../types/lexicon.js";
 
 /**
  * Reads every Lexicon document in a fixtures directory, sorted by file name.

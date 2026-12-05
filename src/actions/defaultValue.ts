@@ -1,5 +1,5 @@
 import { metadata, type MetadataAction } from "valibot";
-import type { BaseLexiconMetadata } from "../types/index.js";
+import type { BaseLexiconMetadata } from "../types/metadata.js";
 
 /**
  * Default value action type.

@@ -9,7 +9,7 @@ import {
   type OptionalSchema,
   strictObject
 } from "valibot";
-import type { ObjectMode, ObjectSchemaForMode } from "../types/index.js";
+import type { ObjectMode, ObjectSchemaForMode } from "../types/schema.js";
 
 /**
  * Object entries that leave `$type` to Valicon.
