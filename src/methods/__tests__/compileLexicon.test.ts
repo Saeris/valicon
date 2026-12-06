@@ -16,10 +16,12 @@ import {
 import {
   authManageBoxes,
   box,
-  pointer
+  pointer,
+  syntheticLexicons
 } from "../../__tests__/fixtures/synthetic.js";
 import type { LexiconDoc, LexPermission } from "../../types/lexicon.js";
 import { compileLexicon, compileLexicons } from "../compileLexicon.js";
+import { buildLexicon, type Expr } from "../expressions.js";
 
 const endpoint: LexiconDoc = {
   lexicon: 1,
@@ -530,6 +532,61 @@ describe("compileLexicon", () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+
+  it("should compile every Valibot function a Lexicon can need, in every object mode", () => {
+    // The compiler calls Valibot through a table of the functions it can emit, so that a bundler keeps only those. A function missing from the table would fail only for the documents that need it, so the fixtures must reach every one, in each object mode, and compile.
+    const docs = [...readLexiconFixtures(), ...syntheticLexicons];
+    const callees = new Set<string>();
+    const collect = (expr: Expr): void => {
+      if (expr.kind === "call") {
+        callees.add(expr.callee);
+        expr.args.forEach(collect);
+      } else if (expr.kind === "array") {
+        expr.items.forEach(collect);
+      } else if (expr.kind === "object") {
+        for (const [, item] of expr.entries) {
+          collect(item);
+        }
+      }
+    };
+    for (const objectMode of ["loose", "strip", "strict"] as const) {
+      for (const doc of docs) {
+        for (const { expr } of buildLexicon(doc, { objectMode }).defs) {
+          collect(expr);
+        }
+      }
+      expect(() =>
+        compileLexicons(docs, { objectMode, resolve: resolvePlaceholder })
+      ).not.toThrow();
+    }
+    expect(
+      [...callees].filter((callee) => callee.startsWith("v.")).toSorted()
+    ).toStrictEqual([
+      "v.array",
+      "v.boolean",
+      "v.description",
+      "v.integer",
+      "v.literal",
+      "v.looseObject",
+      "v.maxBytes",
+      "v.maxGraphemes",
+      "v.maxLength",
+      "v.maxValue",
+      "v.minBytes",
+      "v.minGraphemes",
+      "v.minLength",
+      "v.minValue",
+      "v.nullable",
+      "v.nullish",
+      "v.number",
+      "v.object",
+      "v.optional",
+      "v.picklist",
+      "v.pipe",
+      "v.strictObject",
+      "v.string"
+    ]);
   });
 
   it("should respect the object mode", () => {
