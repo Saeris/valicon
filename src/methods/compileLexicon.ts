@@ -42,7 +42,8 @@ import {
   assertLexiconDoc,
   type BuildConfig,
   buildLexicon,
-  type Expr
+  type Expr,
+  type LexiconSet
 } from "./expressions.js";
 
 /**
@@ -105,11 +106,17 @@ const LEX: Readonly<Record<string, AnyFunction>> = {
 };
 
 /**
+ * Resolves a reference to a definition of another document, or returns `undefined` when nothing defines it.
+ */
+type Resolver = (nsid: string, name: string) => CompiledDefinition | undefined;
+
+/**
  * Evaluation environment interface.
  */
 interface Environment {
+  readonly id: string;
   readonly locals: Map<string, CompiledDefinition>;
-  readonly resolve: (nsid: string, name: string) => CompiledDefinition;
+  readonly resolve: Resolver;
 }
 
 /**
@@ -164,16 +171,29 @@ function isCompiledDefinition(value: unknown): value is CompiledDefinition {
  */
 function localSchema(environment: Environment, name: string): v.GenericSchema {
   const definition = environment.locals.get(name);
-  // `buildLexicon` rejects unknown local references and orders definitions
-  // so that dependencies are evaluated first.
+  // `buildLexicon` rejects unknown local references and references to
+  // definitions that are not schemas, and orders definitions so that
+  // dependencies are evaluated first.
   /* istanbul ignore next */
-  if (definition === void 0) {
+  if (definition?.kind !== "schema") {
     throw new Error(`Unresolved reference "#${name}"`);
   }
-  if (definition.kind !== "schema") {
-    throw new Error(`Cannot reference the XRPC definition "#${name}"`);
-  }
   return definition;
+}
+
+/**
+ * Creates the schema a reference stands for when it cannot be resolved: every input fails with an issue that says why, so `v.safeParse()` reports it instead of throwing. It is an object schema with the reference as its `$type`, so a union holding it still dispatches to its other members, and only data that claims the missing member fails.
+ *
+ * @param ref The reference.
+ * @param message The issue message.
+ *
+ * @returns The schema.
+ */
+function unresolved(ref: string, message: string): v.GenericSchema {
+  return v.pipe(
+    v.looseObject({ $type: v.optional(v.literal(ref, message)) }, message),
+    v.check(() => false, message)
+  );
 }
 
 /**
@@ -210,11 +230,19 @@ function evaluate(expr: Expr, environment: Environment): unknown {
         : localSchema(environment, expr.name);
     }
     case "external": {
+      const ref = joinLexRef(expr.nsid, expr.name);
       return v.lazy(() => {
         const definition = environment.resolve(expr.nsid, expr.name);
+        if (definition === void 0) {
+          return unresolved(
+            ref,
+            `Unresolved reference "${ref}" in Lexicon "${environment.id}"`
+          );
+        }
         if (definition.kind !== "schema") {
-          throw new Error(
-            `Cannot reference the XRPC definition "${joinLexRef(expr.nsid, expr.name)}"`
+          return unresolved(
+            ref,
+            `Reference "${ref}" in Lexicon "${environment.id}" resolved to a ${definition.type}, which is not a schema`
           );
         }
         return definition;
@@ -225,6 +253,41 @@ function evaluate(expr: Expr, environment: Environment): unknown {
       throw new Error("Unknown expression");
     }
   }
+}
+
+/**
+ * Compiles a document whose envelope has been checked.
+ *
+ * @param doc The Lexicon document.
+ * @param config The compile config.
+ * @param resolve Resolves references to other documents.
+ * @param set The documents compiled with this one, if any.
+ *
+ * @returns The compiled definitions, keyed by name.
+ */
+function compileDocument(
+  doc: LexiconDoc,
+  config: BuildConfig | undefined,
+  resolve: Resolver,
+  set?: LexiconSet
+): Map<string, CompiledDefinition> {
+  const environment: Environment = {
+    id: doc.id,
+    // A Map keeps the accumulator in one hidden class however many
+    // definitions a document has.
+    locals: new Map(),
+    resolve
+  };
+  for (const { name, expr } of buildLexicon(doc, config, set).defs) {
+    const definition = evaluate(expr, environment);
+    // Every definition expression evaluates to a schema or an XRPC definition.
+    /* istanbul ignore next */
+    if (!isCompiledDefinition(definition)) {
+      throw new Error(`Definition "${name}" did not compile to a schema`);
+    }
+    environment.locals.set(name, definition);
+  }
+  return environment.locals;
 }
 
 /**
@@ -252,37 +315,21 @@ export function compileLexicon(
   config?: CompileLexiconConfig
 ): Record<string, CompiledDefinition> {
   assertLexiconDoc(doc);
-  const environment: Environment = {
-    // A Map keeps the accumulator in one hidden class however many
-    // definitions a document has.
-    locals: new Map(),
-    resolve:
-      config?.resolve ??
-      ((lexiconId, name): CompiledDefinition => {
-        throw new Error(
-          `Unresolved reference "${joinLexRef(lexiconId, name)}" in Lexicon "${doc.id}"`
-        );
-      })
-  };
-  for (const { name, expr } of buildLexicon(doc, config).defs) {
-    const definition = evaluate(expr, environment);
-    // Every definition expression evaluates to a schema or an XRPC definition.
-    /* istanbul ignore next */
-    if (!isCompiledDefinition(definition)) {
-      throw new Error(`Definition "${name}" did not compile to a schema`);
-    }
-    environment.locals.set(name, definition);
-  }
-  return Object.fromEntries(environment.locals);
+  return Object.fromEntries(
+    compileDocument(doc, config, config?.resolve ?? ((): undefined => void 0))
+  );
 }
 
 /**
  * Compiles a set of [Lexicon](https://atproto.com/specs/lexicon) documents
  * that may reference each other.
  *
- * References between the documents are resolved automatically. References to
- * documents outside the set are passed to the `resolve` option, or fail when
- * first validated.
+ * References between the documents are resolved automatically, and checked
+ * when the set is compiled: a reference to a definition the set does not
+ * have, or a union member that is not an object or a record, is an error, as
+ * are two documents with the same id. References to documents outside the
+ * set are passed to the `resolve` option when first validated, and fail
+ * validation with an issue naming the reference when nothing resolves them.
  *
  * @param docs The Lexicon documents.
  * @param config The compile config.
@@ -293,27 +340,28 @@ export function compileLexicons(
   docs: ReadonlyArray<LexiconDoc | LexiconJsonDoc>,
   config?: CompileLexiconConfig
 ): Record<string, Record<string, CompiledDefinition>> {
-  const byId = new Map(docs.map((doc) => [doc.id, doc]));
-  const compiled: Record<string, Record<string, CompiledDefinition>> = {};
-  const resolve = (lexiconId: string, name: string): CompiledDefinition => {
-    const doc = byId.get(lexiconId);
-    if (doc === void 0) {
-      if (config?.resolve) {
-        return config.resolve(lexiconId, name);
-      }
-      throw new Error(`Unresolved reference "${joinLexRef(lexiconId, name)}"`);
-    }
-    const definition = (compiled[lexiconId] ??= compileLexicon(doc, {
-      ...config,
-      resolve
-    }))[name];
-    if (definition === void 0) {
-      throw new Error(`Unresolved reference "${joinLexRef(lexiconId, name)}"`);
-    }
-    return definition;
-  };
+  // Document ids and definition names come from the documents, so they are only ever Map keys here.
+  const set = new Map<string, LexiconDoc>();
   for (const doc of docs) {
-    compiled[doc.id] ??= compileLexicon(doc, { ...config, resolve });
+    assertLexiconDoc(doc);
+    if (set.has(doc.id)) {
+      throw new Error(`Duplicate Lexicon "${doc.id}" in the set`);
+    }
+    set.set(doc.id, doc);
   }
-  return compiled;
+  const compiled = new Map<string, Map<string, CompiledDefinition>>();
+  // References are lazy, so this only runs once every document is compiled.
+  const resolve: Resolver = (lexiconId, name) =>
+    set.has(lexiconId)
+      ? compiled.get(lexiconId)?.get(name)
+      : config?.resolve?.(lexiconId, name);
+  for (const doc of set.values()) {
+    compiled.set(doc.id, compileDocument(doc, config, resolve, set));
+  }
+  return Object.fromEntries(
+    [...compiled].map(([lexiconId, definitions]) => [
+      lexiconId,
+      Object.fromEntries(definitions)
+    ])
+  );
 }
