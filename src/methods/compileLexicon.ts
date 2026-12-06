@@ -1,43 +1,63 @@
-import * as v from "valibot";
 import {
-  atIdentifier,
-  atUri,
-  cid,
-  datetime,
-  defaultValue,
-  did,
-  handle,
-  id,
-  knownValues,
-  language,
-  nsid,
-  recordKey,
-  spaceRef,
-  tid,
-  uri
-} from "../actions/index.js";
+  array,
+  boolean,
+  check,
+  description,
+  type GenericSchema,
+  integer,
+  lazy,
+  literal,
+  looseObject,
+  maxLength,
+  maxValue,
+  minLength,
+  minValue,
+  nullable,
+  nullish,
+  number,
+  object as strippedObject,
+  optional,
+  picklist,
+  pipe,
+  strictObject,
+  string
+} from "valibot";
+import { atIdentifier } from "../actions/atIdentifier.js";
+import { atUri } from "../actions/atUri.js";
+import { cid } from "../actions/cid.js";
+import { datetime } from "../actions/datetime.js";
+import { defaultValue } from "../actions/defaultValue.js";
+import { did } from "../actions/did.js";
+import { handle } from "../actions/handle.js";
+import { id } from "../actions/id.js";
+import { knownValues } from "../actions/knownValues.js";
+import { language } from "../actions/language.js";
+import { nsid } from "../actions/nsid.js";
+import { recordKey } from "../actions/recordKey.js";
+import { spaceRef } from "../actions/spaceRef.js";
+import { tid } from "../actions/tid.js";
+import { uri } from "../actions/uri.js";
 import {
   permissionSet,
-  type PermissionSetDefinition,
+  type PermissionSetDefinition
+} from "../definitions/permissionSet.js";
+import { space, type SpaceDefinition } from "../definitions/space.js";
+import {
   procedure,
   query,
-  space,
-  type SpaceDefinition,
   subscription,
   type XrpcDefinition
-} from "../definitions/index.js";
-import {
-  blob,
-  bytes,
-  cidLink,
-  object,
-  record,
-  token,
-  union,
-  unknown
-} from "../schemas/index.js";
-import type { LexiconDoc, LexiconJsonDoc } from "../types/index.js";
-import { joinLexRef } from "../utils/index.js";
+} from "../definitions/xrpc.js";
+import { blob } from "../schemas/blob.js";
+import { bytes } from "../schemas/bytes.js";
+import { cidLink } from "../schemas/cidLink.js";
+import { object } from "../schemas/object.js";
+import { record } from "../schemas/record.js";
+import { token } from "../schemas/token.js";
+import { union } from "../schemas/union.js";
+import { unknown } from "../schemas/unknown.js";
+import type { LexiconDoc, LexiconJsonDoc } from "../types/lexicon.js";
+import { joinLexRef } from "../utils/lexRef.js";
 import {
   assertLexiconDoc,
   type BuildConfig,
@@ -56,7 +76,7 @@ import {
  * A compiled definition: a Valibot schema, an XRPC definition, a space definition or a permission set definition.
  */
 export type CompiledDefinition =
-  | v.GenericSchema
+  | GenericSchema
   | PermissionSetDefinition
   | SpaceDefinition
   | XrpcDefinition;
@@ -117,13 +137,32 @@ const LEX: Readonly<Record<string, AnyFunction>> = {
 type Resolver = (nsid: string, name: string) => CompiledDefinition | undefined;
 
 /**
- * The Valibot actions the evaluator replaces with equivalents that return the same results but skip counting a string's bytes or graphemes when its length already decides the limit.
+ * The Valibot functions the evaluator can call: exactly the ones `buildLexicon()` emits, imported by name so that a bundler keeps only these and not all of Valibot. The length actions are Valicon's equivalents, which return the same results but skip counting a string's bytes or graphemes when its length already decides the limit.
  */
-const FAST: Readonly<Record<string, AnyFunction>> = {
-  "v.maxBytes": maxBytes,
-  "v.maxGraphemes": maxGraphemes,
-  "v.minBytes": minBytes,
-  "v.minGraphemes": minGraphemes
+const VALIBOT: Readonly<Record<string, AnyFunction>> = {
+  array,
+  boolean,
+  description,
+  integer,
+  literal,
+  looseObject,
+  maxBytes,
+  maxGraphemes,
+  maxLength,
+  maxValue,
+  minBytes,
+  minGraphemes,
+  minLength,
+  minValue,
+  nullable,
+  nullish,
+  number,
+  object: strippedObject,
+  optional,
+  picklist,
+  pipe,
+  strictObject,
+  string
 };
 
 /**
@@ -143,11 +182,8 @@ interface Environment {
  * @returns The function.
  */
 function lookup(callee: string): AnyFunction {
-  if (Object.hasOwn(FAST, callee)) {
-    return FAST[callee]!;
-  }
   const [namespace, name] = callee.split(".");
-  const table: object = namespace === "v" ? v : LEX;
+  const table = namespace === "v" ? VALIBOT : LEX;
   // Callees are produced by `buildLexicon`, which only names functions that
   // exist, so the guards below never fire.
   /* istanbul ignore next */
@@ -188,7 +224,7 @@ function isCompiledDefinition(value: unknown): value is CompiledDefinition {
  *
  * @returns The schema.
  */
-function localSchema(environment: Environment, name: string): v.GenericSchema {
+function localSchema(environment: Environment, name: string): GenericSchema {
   const definition = environment.locals.get(name);
   // `buildLexicon` rejects unknown local references and references to
   // definitions that are not schemas, and orders definitions so that
@@ -208,10 +244,10 @@ function localSchema(environment: Environment, name: string): v.GenericSchema {
  *
  * @returns The schema.
  */
-function unresolved(ref: string, message: string): v.GenericSchema {
-  return v.pipe(
-    v.looseObject({ $type: v.optional(v.literal(ref, message)) }, message),
-    v.check(() => false, message)
+function unresolved(ref: string, message: string): GenericSchema {
+  return pipe(
+    looseObject({ $type: optional(literal(ref, message)) }, message),
+    check(() => false, message)
   );
 }
 
@@ -245,12 +281,12 @@ function evaluate(expr: Expr, environment: Environment): unknown {
     }
     case "local": {
       return expr.lazy
-        ? v.lazy(() => localSchema(environment, expr.name))
+        ? lazy(() => localSchema(environment, expr.name))
         : localSchema(environment, expr.name);
     }
     case "external": {
       const ref = joinLexRef(expr.nsid, expr.name);
-      return v.lazy(() => {
+      return lazy(() => {
         const definition = environment.resolve(expr.nsid, expr.name);
         if (definition === void 0) {
           return unresolved(

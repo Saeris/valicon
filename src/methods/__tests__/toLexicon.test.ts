@@ -1,33 +1,25 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import * as v from "valibot";
 import { readLexiconFixture } from "../../__tests__/fixtures/lexicons.js";
-import {
-  atUri,
-  cid,
-  datetime,
-  defaultValue,
-  did,
-  id,
-  knownValues,
-  language,
-  spaceRef,
-  uri
-} from "../../actions/index.js";
-import {
-  permissionSet,
-  procedure,
-  query,
-  space,
-  subscription
-} from "../../definitions/index.js";
-import {
-  blob,
-  object,
-  record,
-  token,
-  union,
-  unknown
-} from "../../schemas/index.js";
+import { atUri } from "../../actions/atUri.js";
+import { cid } from "../../actions/cid.js";
+import { datetime } from "../../actions/datetime.js";
+import { defaultValue } from "../../actions/defaultValue.js";
+import { did } from "../../actions/did.js";
+import { id } from "../../actions/id.js";
+import { knownValues } from "../../actions/knownValues.js";
+import { language } from "../../actions/language.js";
+import { spaceRef } from "../../actions/spaceRef.js";
+import { uri } from "../../actions/uri.js";
+import { permissionSet } from "../../definitions/permissionSet.js";
+import { space } from "../../definitions/space.js";
+import { procedure, query, subscription } from "../../definitions/xrpc.js";
+import { blob } from "../../schemas/blob.js";
+import { object } from "../../schemas/object.js";
+import { record } from "../../schemas/record.js";
+import { token } from "../../schemas/token.js";
+import { union } from "../../schemas/union.js";
+import { unknown } from "../../schemas/unknown.js";
 import { compileLexicon } from "../compileLexicon.js";
 import { toLexicon } from "../toLexicon.js";
 

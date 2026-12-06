@@ -1,9 +1,7 @@
 import type { GenericSchema } from "valibot";
-import type {
-  PermissionSetDefinition,
-  SpaceDefinition,
-  XrpcDefinition
-} from "../definitions/index.js";
+import type { PermissionSetDefinition } from "../definitions/permissionSet.js";
+import type { SpaceDefinition } from "../definitions/space.js";
+import type { XrpcDefinition } from "../definitions/xrpc.js";
 import {
   getTypeName,
   getUnionOptions,
@@ -24,17 +22,19 @@ import type {
   LexXrpcParameters,
   LexXrpcProcedure,
   LexXrpcQuery,
-  LexXrpcSubscription,
-  ObjectLikeSchema,
-  RecordKeyType
-} from "../types/index.js";
+  LexXrpcSubscription
+} from "../types/lexicon.js";
+import type { RecordKeyType } from "../types/metadata.js";
+import type { ObjectLikeSchema } from "../types/schema.js";
 import {
   getLexiconMetadata,
-  getPipeItems,
+  getPipeItems
+} from "../utils/getLexiconMetadata.js";
+import {
   splitLexRef,
   toAbsoluteLexRef,
   toRelativeLexRef
-} from "../utils/index.js";
+} from "../utils/lexRef.js";
 
 /**
  * Lexicon definition type. A Valibot schema, an XRPC definition, a space definition or a permission set definition.

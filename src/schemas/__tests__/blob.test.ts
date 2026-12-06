@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
 import { sampleCid } from "../../__tests__/fixtures/samples.js";
-import { getLexiconMetadata } from "../../utils/index.js";
+import { getLexiconMetadata } from "../../utils/getLexiconMetadata.js";
 import { blob } from "../blob.js";
 
 describe("blob", () => {

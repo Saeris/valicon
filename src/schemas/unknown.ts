@@ -6,7 +6,7 @@ import {
   pipe,
   type SchemaWithPipe
 } from "valibot";
-import type { UnknownLexiconMetadata } from "../types/index.js";
+import type { UnknownLexiconMetadata } from "../types/metadata.js";
 
 /**
  * Unknown schema type.

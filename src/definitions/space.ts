@@ -1,4 +1,4 @@
-import type { RecordKeyType } from "../types/index.js";
+import type { RecordKeyType } from "../types/metadata.js";
 
 /**
  * Space config interface.

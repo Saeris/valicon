@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import * as v from "valibot";
-import { getLexiconMetadata } from "../../utils/index.js";
+import { getLexiconMetadata } from "../../utils/getLexiconMetadata.js";
 import { getUnionOptions, union } from "../union.js";
 
 describe("union", () => {

@@ -18,10 +18,10 @@ import type {
   LexXrpcParameters,
   LexXrpcProcedure,
   LexXrpcQuery,
-  LexXrpcSubscription,
-  ObjectMode
-} from "../types/index.js";
-import { joinLexRef, splitLexRef } from "../utils/index.js";
+  LexXrpcSubscription
+} from "../types/lexicon.js";
+import type { ObjectMode } from "../types/schema.js";
+import { joinLexRef, splitLexRef } from "../utils/lexRef.js";
 
 /**
  * A call to a Valibot (`v.*`) or Valicon (`lex.*`) function.

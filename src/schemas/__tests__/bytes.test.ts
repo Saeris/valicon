@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
-import { getLexiconMetadata } from "../../utils/index.js";
+import { getLexiconMetadata } from "../../utils/getLexiconMetadata.js";
 import { bytes } from "../bytes.js";
 
 describe("bytes", () => {

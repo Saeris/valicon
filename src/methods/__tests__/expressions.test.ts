@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
-import type { LexiconDoc } from "../../types/index.js";
+import type { LexiconDoc } from "../../types/lexicon.js";
 import { compileLexicon, compileLexicons } from "../compileLexicon.js";
 import { fromLexicon } from "../fromLexicon.js";
 

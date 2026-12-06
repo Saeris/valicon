@@ -15,7 +15,8 @@ import {
   variant,
   type VariantOptions
 } from "valibot";
-import type { ObjectLikeSchema, UnionLexiconMetadata } from "../types/index.js";
+import type { UnionLexiconMetadata } from "../types/metadata.js";
+import type { ObjectLikeSchema } from "../types/schema.js";
 
 /**
  * Union option type. Any object schema that declares a `$type` literal, or a

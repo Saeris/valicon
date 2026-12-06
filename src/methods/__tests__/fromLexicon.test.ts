@@ -13,7 +13,7 @@ import {
   pointer,
   syntheticLexicons
 } from "../../__tests__/fixtures/synthetic.js";
-import type { LexiconDoc, LexRef } from "../../types/index.js";
+import type { LexiconDoc, LexRef } from "../../types/lexicon.js";
 import { fromLexicon, toIdentifier, toImportAlias } from "../fromLexicon.js";
 
 const invalidDoc = (main: unknown): LexiconDoc =>
