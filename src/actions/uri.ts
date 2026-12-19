@@ -71,7 +71,7 @@ export interface UriAction<
  * format.
  *
  * Hint: The check is deliberately loose: a scheme, no whitespace, and at most
- * 8 kilobytes. Use `atUri()` when the value must be an AT URI.
+ * 8 kilobytes. The scheme follows RFC 3986, as in `@atproto/syntax`: a letter, then letters, digits, `+`, `-` or `.`, so `web+ap:` and `microsoft.windows.camera:` pass and `a_b:` does not. Use `atUri()` when the value must be an AT URI.
  *
  * @returns A URI action.
  */
@@ -87,7 +87,7 @@ export function uri<TInput extends string>(): UriAction<TInput, undefined>;
  * format.
  *
  * Hint: The check is deliberately loose: a scheme, no whitespace, and at most
- * 8 kilobytes. Use `atUri()` when the value must be an AT URI.
+ * 8 kilobytes. The scheme follows RFC 3986, as in `@atproto/syntax`: a letter, then letters, digits, `+`, `-` or `.`, so `web+ap:` and `microsoft.windows.camera:` pass and `a_b:` does not. Use `atUri()` when the value must be an AT URI.
  *
  * @param message The error message.
  *
