@@ -78,7 +78,13 @@ function isDatetime(input: string): boolean {
   ) {
     return false;
   }
-  // Parsing catches what the regex cannot: a day `00`, a leap second, and an offset that moves the instant out of range. It rolls a day past the end of its month, such as February 30th, over into the next month instead of rejecting it, as in `@atproto/syntax`.
+  // Parsing rejects what the regex allows but `Date` cannot represent: a day `00` and a leap second. The regex fixes where each field sits, so these are checked by position instead, because parsing costs more than everything before it. Only an offset on the years 0000 and 9999 can move the instant out of range, so only those are still parsed. A day past the end of its month, such as February 30th, still passes, as it does in `@atproto/syntax`.
+  if (input.startsWith("00", 8) || input.startsWith("60", 17)) {
+    return false;
+  }
+  if (!input.startsWith("0000") && !input.startsWith("9999")) {
+    return true;
+  }
   const year = new Date(input).getUTCFullYear();
   return year >= 0 && year <= 9999;
 }
