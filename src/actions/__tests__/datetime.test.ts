@@ -54,4 +54,32 @@ describe("datetime", () => {
   it("should accept the output of toISOString", () => {
     expect(v.safeParse(schema, new Date().toISOString()).success).toBe(true);
   });
+
+  it("should give the verdict of parsing the value, without parsing every value", () => {
+    // `@atproto/syntax` accepts a datetime that matches the grammar only if `Date` parses it to a year from 0000 to 9999. Valicon checks a day `00` and a leap second by position instead and only parses the years an offset can move out of range, so every combination of the fields those shortcuts depend on must still get the verdict parsing gives.
+    const combinations = ["0000", "0001", "1985", "9998", "9999"].flatMap(
+      (year) =>
+        ["02", "12"].flatMap((month) =>
+          ["00", "01", "28", "29", "30", "31"].flatMap((day) =>
+            ["00:00", "23:59"].flatMap((time) =>
+              ["00", "59", "60"].flatMap((second) =>
+                ["", ".999", ".9999999"].flatMap((fraction) =>
+                  ["Z", "+00:01", "-00:01", "+23:59", "-23:59"].map(
+                    (offset) =>
+                      `${year}-${month}-${day}T${time}:${second}${fraction}${offset}`
+                  )
+                )
+              )
+            )
+          )
+        )
+    );
+    for (const value of combinations) {
+      const year = new Date(value).getUTCFullYear();
+      expect([value, v.is(schema, value)]).toStrictEqual([
+        value,
+        year >= 0 && year <= 9999
+      ]);
+    }
+  });
 });

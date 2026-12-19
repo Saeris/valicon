@@ -51,6 +51,26 @@ describe("atUri", () => {
     expect(parseAtUri("at://alice.test/app.bsky.feed.post?x=1")).toBeNull();
   });
 
+  it.each([
+    "at://alice.test/app.bsky.feed.post/3jzf cijpj2z2a",
+    "at://alice.tést",
+    "at://alice.test/app.bsky.feed.post/3jzfcijpj2z2a#/a b",
+    "at://alice.test/app.bsky.feed.post/3jzfcijpj2z2a#/a\b",
+    "at://alice.test?x=1",
+    "at://alice.test/app.bsky.feed.post/3jzfcijpj2z2a?x=1#/text",
+    "at://alice.test//app.bsky.feed.post",
+    "at://alice.test/app.bsky.feed.post/",
+    "at://alice.test/app.bsky.feed.post/3jzfcijpj2z2a/extra",
+    "at://",
+    "at://#/text"
+  ])(
+    "should reject a character, separator or part out of place: %s",
+    (value) => {
+      // The URI is split at its separators and each part is checked against its own character set, without a regex for the whole URI or a scan for characters AT URIs do not allow. Those caught every one of these, so they must still be rejected.
+      expect(v.safeParse(schema, value).success).toBe(false);
+    }
+  );
+
   describe("space URIs", () => {
     // The atproto Spaces alpha addresses permissioned data as `at:space/{authority}/{type}/{key}[/{author}/{collection}/{rkey}]`, and its `at-uri` format accepts these alongside `at://` URIs. Lexicons already rely on that, so rejecting them fails records the reference implementation accepts.
     const space = "at:space/did:example:bob/com.example.box/default";

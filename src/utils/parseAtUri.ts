@@ -1,12 +1,9 @@
 import {
   AT_URI_FRAGMENT_REGEX,
-  AT_URI_INVALID_CHAR_REGEX,
-  AT_URI_REGEX,
   DID_REGEX,
   HANDLE_REGEX,
   NSID_REGEX,
-  RECORD_KEY_REGEX,
-  SPACE_URI_REGEX
+  RECORD_KEY_REGEX
 } from "../regex.js";
 
 /**
@@ -122,43 +119,69 @@ function withFragment(
 }
 
 /**
+ * Splits the path of an AT URI, the part between the scheme and the fragment, into its parts.
+ *
+ * Hint: A query string is left in the part it follows, whose check then fails, because `?` is in none of their character sets.
+ *
+ * @param input The URI.
+ * @param start The index the path starts at.
+ * @param end The index the path ends at: the `#` of the fragment, or the end of the URI.
+ *
+ * @returns The parts, or `null` if the path has an empty part or a trailing slash.
+ */
+function splitPath(input: string, start: number, end: number): string[] | null {
+  const segments: string[] = [];
+  for (let from = start; ;) {
+    const slash = input.indexOf("/", from);
+    const stop = slash === -1 || slash > end ? end : slash;
+    if (stop === from) {
+      return null;
+    }
+    segments.push(input.slice(from, stop));
+    if (stop === end) {
+      return segments;
+    }
+    from = stop + 1;
+  }
+}
+
+/**
  * Parses a space URI (`at:space/...`) in the restricted Lexicon form.
  *
  * @param input The string to parse.
+ * @param hash The index of the `#` that starts the fragment, or `-1`.
  *
  * @returns The URI parts, or `null` if the input is not a valid space URI.
  */
-function parseSpaceUri(input: string): AtUriParts | null {
-  const groups = SPACE_URI_REGEX.exec(input)?.groups;
+function parseSpaceUri(input: string, hash: number): AtUriParts | null {
+  const segments = splitPath(input, 9, hash === -1 ? input.length : hash);
   if (
-    !groups ||
-    typeof groups.trailingSlash === "string" ||
-    typeof groups.query === "string" ||
-    !isDid(groups.authority!) ||
-    !isNsid(groups.spaceType!) ||
-    !isRecordKey(groups.skey!)
+    segments === null ||
+    (segments.length !== 3 && segments.length !== 6) ||
+    !isDid(segments[0]!) ||
+    !isNsid(segments[1]!) ||
+    !isRecordKey(segments[2]!)
   ) {
     return null;
   }
   const parts: MutableAtUriParts = {
-    authority: groups.authority!,
-    spaceType: groups.spaceType!,
-    skey: groups.skey!
+    authority: segments[0]!,
+    spaceType: segments[1]!,
+    skey: segments[2]!
   };
-  // The regex captures the author, collection and record key together or not at all.
-  if (typeof groups.authorDid === "string") {
+  if (segments.length === 6) {
     if (
-      !isDid(groups.authorDid) ||
-      !isNsid(groups.collection!) ||
-      !isRecordKey(groups.rkey!)
+      !isDid(segments[3]!) ||
+      !isNsid(segments[4]!) ||
+      !isRecordKey(segments[5]!)
     ) {
       return null;
     }
-    parts.authorDid = groups.authorDid;
-    parts.collection = groups.collection!;
-    parts.rkey = groups.rkey!;
+    parts.authorDid = segments[3]!;
+    parts.collection = segments[4]!;
+    parts.rkey = segments[5]!;
   }
-  return withFragment(parts, groups.fragment);
+  return withFragment(parts, hash === -1 ? void 0 : input.slice(hash + 1));
 }
 
 /**
@@ -176,33 +199,37 @@ function parseSpaceUri(input: string): AtUriParts | null {
  * @returns The URI parts, or `null` if the input is not a valid AT URI.
  */
 export function parseAtUri(input: string): AtUriParts | null {
-  if (input.length > 8192 || AT_URI_INVALID_CHAR_REGEX.test(input)) {
+  // Every part is checked against a character set narrower than the one AT URIs allow, so the URI needs no separate check for invalid characters. Splitting at the separators is faster than matching a regex with named groups, which builds an object for the groups on every call.
+  if (input.length > 8192) {
     return null;
   }
+  const hash = input.indexOf("#");
   if (input.startsWith("at:space/")) {
-    return parseSpaceUri(input);
+    return parseSpaceUri(input, hash);
   }
-  const groups = AT_URI_REGEX.exec(input)?.groups;
+  if (!input.startsWith("at://")) {
+    return null;
+  }
+  const segments = splitPath(input, 5, hash === -1 ? input.length : hash);
   if (
-    !groups ||
-    typeof groups.trailingSlash === "string" ||
-    typeof groups.query === "string" ||
-    !isAtIdentifier(groups.authority!)
+    segments === null ||
+    segments.length > 3 ||
+    !isAtIdentifier(segments[0]!)
   ) {
     return null;
   }
-  const parts: MutableAtUriParts = { authority: groups.authority! };
-  if (typeof groups.collection === "string") {
-    if (!isNsid(groups.collection)) {
+  const parts: MutableAtUriParts = { authority: segments[0]! };
+  if (segments.length > 1) {
+    if (!isNsid(segments[1]!)) {
       return null;
     }
-    parts.collection = groups.collection;
+    parts.collection = segments[1]!;
   }
-  if (typeof groups.rkey === "string") {
-    if (!isRecordKey(groups.rkey)) {
+  if (segments.length > 2) {
+    if (!isRecordKey(segments[2]!)) {
       return null;
     }
-    parts.rkey = groups.rkey;
+    parts.rkey = segments[2]!;
   }
-  return withFragment(parts, groups.fragment);
+  return withFragment(parts, hash === -1 ? void 0 : input.slice(hash + 1));
 }
