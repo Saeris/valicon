@@ -7,6 +7,7 @@ export {
   type CallExpr,
   type Expr,
   type ExternalExpr,
+  type LexiconSet,
   type LocalExpr,
   type ObjectExpr,
   type ValueExpr,

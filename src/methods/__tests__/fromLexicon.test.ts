@@ -189,7 +189,9 @@ describe("fromLexicon", () => {
   it("should reject documents Valicon cannot express", () => {
     expect(() =>
       fromLexicon(withProperty({ type: "ref", ref: "#nope" }))
-    ).toThrow('Unknown reference "#nope"');
+    ).toThrow(
+      'Unknown reference "#nope" in Lexicon "com.example.bad", definition "main", property "x"'
+    );
     expect(() =>
       fromLexicon(withProperty({ type: "string", format: "ipv4" }))
     ).toThrow('Unknown string format "ipv4"');

@@ -173,6 +173,8 @@ if (post.kind === "schema") {
 }
 ```
 
+A set that cannot work is refused when it is compiled, with an error that names the document, the definition and the problem: a reference to a definition the set does not have, a union member that is not an object or a record, a reference to a query, procedure, subscription, space or permission set, two documents with the same id, an id that is not an NSID, a `required` or `nullable` name that is not a property, a field with both `enum` and `const`, or a `default` that its own `enum` or `const` does not allow. `fromLexicon()` and `compileLexicon()` check a single document the same way. A reference to a document outside the set is resolved through `resolve` when it is first validated, and when nothing resolves it, validation fails with an issue that names the reference.
+
 ### Mocking records with Valimock
 
 ```ts

@@ -1,13 +1,17 @@
+import { NSID_REGEX } from "../regex.js";
 import type {
   LexArray,
+  LexBoolean,
   LexiconDoc,
   LexiconJsonDoc,
+  LexInteger,
   LexObject,
   LexObjectProperty,
   LexPermission,
   LexPermissionSet,
   LexRecord,
   LexSpace,
+  LexString,
   LexUserType,
   LexXrpcBody,
   LexXrpcError,
@@ -96,6 +100,11 @@ export interface BuildConfig {
 }
 
 /**
+ * The other documents of a set, keyed by NSID, so that references into them are checked when a document is built.
+ */
+export type LexiconSet = ReadonlyMap<string, LexiconDoc>;
+
+/**
  * A built definition.
  */
 export interface BuiltDefinition {
@@ -123,12 +132,34 @@ export interface BuildResult {
  */
 interface Context {
   readonly doc: LexiconDoc;
+  readonly set: LexiconSet | undefined;
   readonly objectCallee: `v.${string}`;
   readonly objectMode: ObjectMode | undefined;
   readonly state: Map<string, "done" | "visiting">;
   readonly defs: BuiltDefinition[];
   readonly externals: Set<string>;
+  /**
+   * The definition being built, and the property within it, for error messages.
+   */
+  readonly definition: string;
+  readonly property: string | undefined;
 }
+
+/**
+ * The definition types a union can hold: the ones that compile to an object schema with a `$type`.
+ */
+const UNION_MEMBER_TYPES = new Set(["object", "record"]);
+
+/**
+ * The definition types that describe endpoints, spaces and grants rather than data, so that nothing can reference them.
+ */
+const NON_SCHEMA_TYPES = new Set([
+  "permission-set",
+  "procedure",
+  "query",
+  "space",
+  "subscription"
+]);
 
 /**
  * The Valicon action names keyed by Lexicon string format.
@@ -268,14 +299,61 @@ function values(items: ReadonlyArray<number | string>): ArrayExpr {
 }
 
 /**
+ * Describes where in a document the build is, for error messages.
+ *
+ * @param context The build context.
+ *
+ * @returns The document, definition and property.
+ */
+function where(context: Context): string {
+  const property =
+    context.property === void 0 ? "" : `, property "${context.property}"`;
+  return `Lexicon "${context.doc.id}", definition "${context.definition}"${property}`;
+}
+
+/**
+ * Checks that a reference names a definition of a document, and one that the reference can hold.
+ *
+ * @param doc The document the reference points into.
+ * @param name The definition name.
+ * @param ref The reference string.
+ * @param member Whether the reference is a union member.
+ * @param context The build context.
+ */
+function assertTarget(
+  doc: LexiconDoc,
+  name: string,
+  ref: string,
+  member: boolean,
+  context: Context
+): void {
+  // Definition names come from the document, so an inherited name such as `toString` must not count as one.
+  if (!Object.hasOwn(doc.defs, name)) {
+    throw new Error(`Unknown reference "${ref}" in ${where(context)}`);
+  }
+  const { type } = doc.defs[name]!;
+  if (member && !UNION_MEMBER_TYPES.has(type)) {
+    throw new Error(
+      `Union member "${ref}" in ${where(context)} names a ${type}, but a union holds only objects and records`
+    );
+  }
+  if (NON_SCHEMA_TYPES.has(type)) {
+    throw new Error(
+      `Reference "${ref}" in ${where(context)} names a ${type}, which is not a schema`
+    );
+  }
+}
+
+/**
  * Converts a reference to an expression, visiting local definitions first.
  *
  * @param ref The reference string.
  * @param context The build context.
+ * @param member Whether the reference is a union member.
  *
  * @returns The expression.
  */
-function refExpr(ref: string, context: Context): Expr {
+function refExpr(ref: string, context: Context, member = false): Expr {
   // Only a document's envelope is checked before it is built, so a reference from JSON may be anything.
   if (typeof ref !== "string") {
     throw new TypeError(
@@ -284,11 +362,7 @@ function refExpr(ref: string, context: Context): Expr {
   }
   const { nsid, name } = splitLexRef(ref);
   if (nsid === "" || nsid === context.doc.id) {
-    if (!(name in context.doc.defs)) {
-      throw new Error(
-        `Unknown reference "${ref}" in Lexicon "${context.doc.id}"`
-      );
-    }
+    assertTarget(context.doc, name, ref, member, context);
     const state = context.state.get(name);
     if (state === "visiting") {
       return { kind: "local", name, lazy: true };
@@ -299,8 +373,44 @@ function refExpr(ref: string, context: Context): Expr {
     }
     return { kind: "local", name, lazy: false };
   }
+  const target = context.set?.get(nsid);
+  if (target !== void 0) {
+    assertTarget(target, name, ref, member, context);
+  }
   context.externals.add(nsid);
   return { kind: "external", nsid, name };
+}
+
+/**
+ * Checks that a primitive's `enum`, `const` and `default` do not contradict each other. Only one of `enum` and `const` can be enforced, and a default the type does not allow fails every value that omits it.
+ *
+ * @param def The Lexicon primitive.
+ * @param context The build context.
+ */
+function assertSatisfiable(
+  def: LexBoolean | LexInteger | LexString,
+  context: Context
+): void {
+  const choices: ReadonlyArray<boolean | number | string> | undefined =
+    def.type === "boolean" ? void 0 : def.enum;
+  if (choices !== void 0 && def.const !== void 0) {
+    throw new Error(
+      `"enum" and "const" cannot both be declared in ${where(context)}`
+    );
+  }
+  if (def.default === void 0) {
+    return;
+  }
+  if (choices !== void 0 && !choices.includes(def.default)) {
+    throw new Error(
+      `Default ${JSON.stringify(def.default)} is not one of the "enum" values in ${where(context)}`
+    );
+  }
+  if (def.const !== void 0 && def.default !== def.const) {
+    throw new Error(
+      `Default ${JSON.stringify(def.default)} is not the "const" value in ${where(context)}`
+    );
+  }
 }
 
 /**
@@ -314,6 +424,7 @@ function refExpr(ref: string, context: Context): Expr {
 function typeExpr(def: LexObjectProperty, context: Context): Expr {
   switch (def.type) {
     case "string": {
+      assertSatisfiable(def, context);
       const actions: Expr[] = [];
       let base: Expr = call("v.string");
       if (def.enum) {
@@ -322,7 +433,10 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
         base = call("v.literal", value(def.const));
       }
       if (def.format) {
-        const action = FORMAT_ACTIONS[def.format];
+        // The format comes from the document, so an inherited name such as `toString` must not count as one.
+        const action = Object.hasOwn(FORMAT_ACTIONS, def.format)
+          ? FORMAT_ACTIONS[def.format]
+          : void 0;
         if (!action) {
           throw new Error(
             `Unknown string format "${def.format}" in Lexicon "${context.doc.id}"`
@@ -348,6 +462,7 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       return describe(pipe(base, actions), def.description);
     }
     case "integer": {
+      assertSatisfiable(def, context);
       const actions: Expr[] = [];
       let base: Expr = call("v.number");
       if (def.enum) {
@@ -366,6 +481,7 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       return describe(pipe(base, actions), def.description);
     }
     case "boolean": {
+      assertSatisfiable(def, context);
       return describe(
         def.const === void 0
           ? call("v.boolean")
@@ -407,7 +523,7 @@ function typeExpr(def: LexObjectProperty, context: Context): Expr {
       return describe(refExpr(def.ref, context), def.description);
     }
     case "union": {
-      const refs = array(def.refs.map((ref) => refExpr(ref, context)));
+      const refs = array(def.refs.map((ref) => refExpr(ref, context, true)));
       return describe(
         def.closed
           ? call("lex.union", refs, object([["closed", value(true)]]))
@@ -521,10 +637,22 @@ function entriesExpr(
   nullable: readonly string[] | undefined,
   context: Context
 ): Array<readonly [string, Expr]> {
+  // A name that is not a property would leave the property it meant optional, or not nullable, without a word.
+  for (const [list, names] of [
+    ["Required", required],
+    ["Nullable", nullable]
+  ] as const) {
+    const missing = names?.find((name) => !Object.hasOwn(properties, name));
+    if (missing !== void 0) {
+      throw new Error(
+        `${list} property "${missing}" is not defined in ${where(context)}`
+      );
+    }
+  }
   return Object.entries(properties).map(([key, def]) => [
     key,
     wrapProperty(
-      typeExpr(def, context),
+      typeExpr(def, { ...context, property: key }),
       def,
       required?.includes(key) ?? false,
       nullable?.includes(key) ?? false
@@ -839,7 +967,11 @@ function defExpr(def: LexUserType, name: string, context: Context): Expr {
 function visit(name: string, context: Context): void {
   if (!context.state.has(name)) {
     context.state.set(name, "visiting");
-    const expr = defExpr(context.doc.defs[name]!, name, context);
+    const expr = defExpr(context.doc.defs[name]!, name, {
+      ...context,
+      definition: name,
+      property: void 0
+    });
     context.state.set(name, "done");
     context.defs.push({ name, expr });
   }
@@ -856,6 +988,11 @@ export function assertLexiconDoc(
   // A document from `JSON.parse()` is typed `any`, so none of these fields is guaranteed by its type.
   if (typeof doc.id !== "string") {
     throw new TypeError('Missing the "id" of a Lexicon document');
+  }
+  if (!(doc.id.length <= 317 && NSID_REGEX.test(doc.id))) {
+    throw new Error(
+      `Invalid Lexicon id ${JSON.stringify(doc.id)}, expected an NSID`
+    );
   }
   if (doc.lexicon !== 1) {
     throw new Error(
@@ -877,15 +1014,21 @@ export function assertLexiconDoc(
  *
  * @param doc The Lexicon document.
  * @param config The build config.
+ * @param set The documents compiled with this one. References into them are checked to name a definition the reference can hold, as local references always are.
  *
  * @returns The build result.
  */
 export function buildLexicon(
   doc: LexiconDoc,
-  config?: BuildConfig
+  config?: BuildConfig,
+  set?: LexiconSet
 ): BuildResult {
   const context: Context = {
     doc,
+    set,
+    // Every definition is built by `visit()`, which names it here.
+    definition: "",
+    property: void 0,
     objectCallee:
       config?.objectMode === "strict"
         ? "v.strictObject"

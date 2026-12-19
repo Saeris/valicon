@@ -302,13 +302,22 @@ describe("compileLexicon", () => {
   });
 
   it("should fail lazily for unresolved references", () => {
+    // A reference to a document outside the set is resolved when it is first validated, as documented. When nothing resolves it, validation fails with an issue naming the reference, and `v.safeParse()` returns that issue instead of throwing, because a validator that throws only on the inputs that reach one field passes every test that does not.
     const { main } = compileLexicon(readLexiconFixture("app.bsky.feed.post"));
     if (main?.kind !== "schema") {
       throw new Error("expected a schema");
     }
     expect(() => v.parse(main, samplePost)).toThrow(
-      'Unresolved reference "app.bsky.richtext.facet"'
+      'Unresolved reference "app.bsky.richtext.facet" in Lexicon "app.bsky.feed.post"'
     );
+    const result = v.safeParse(main, samplePost);
+    expect(result.success).toBe(false);
+    expect(result.issues?.map((issue) => issue.message)).toContain(
+      'Unresolved reference "app.bsky.richtext.facet" in Lexicon "app.bsky.feed.post"'
+    );
+    // A record that does not reach the reference is unaffected.
+    const { $type, text, createdAt } = samplePost;
+    expect(v.safeParse(main, { $type, text, createdAt }).success).toBe(true);
   });
 
   it("should reject references to XRPC definitions", () => {
@@ -326,7 +335,7 @@ describe("compileLexicon", () => {
       }
     };
     expect(() => compileLexicon(local)).toThrow(
-      'Cannot reference the XRPC definition "#main"'
+      'Reference "#main" in Lexicon "com.example.local", definition "thing", property "ref" names a query, which is not a schema'
     );
     const remote: LexiconDoc = {
       lexicon: 1,
@@ -338,16 +347,25 @@ describe("compileLexicon", () => {
         }
       }
     };
-    const main = mainSchema(
-      compileLexicons([endpoint, remote]),
-      "com.example.remote"
+    // Within the set this is known when the set is compiled.
+    expect(() => compileLexicons([endpoint, remote])).toThrow(
+      'Reference "com.example.endpoint" in Lexicon "com.example.remote", definition "main", property "ref" names a query, which is not a schema'
     );
-    expect(() => v.parse(main, { ref: {} })).toThrow(
-      'Cannot reference the XRPC definition "com.example.endpoint"'
+    // Outside it, only when the reference is first validated: `resolve` can return any definition, and one that is not a schema fails validation with an issue.
+    const { main } = compileLexicon(remote, {
+      resolve: () => compileLexicon(endpoint).main!
+    });
+    if (main?.kind !== "schema") {
+      throw new Error("expected a schema");
+    }
+    expect(v.safeParse(main, {}).success).toBe(true);
+    expect(v.safeParse(main, { ref: {} }).issues?.[0]?.message).toBe(
+      'Reference "com.example.endpoint" in Lexicon "com.example.remote" resolved to a query, which is not a schema'
     );
   });
 
-  it("should fail for references that cannot be resolved", () => {
+  it("should refuse references into the set that cannot be resolved", () => {
+    // A reference to a document of the set is checked when the set is compiled. It used to compile and then throw from `v.safeParse()`, on every call, for each input that reached the field.
     const doc: LexiconDoc = {
       lexicon: 1,
       id: "com.example.dangling",
@@ -355,21 +373,115 @@ describe("compileLexicon", () => {
         main: {
           type: "object",
           properties: {
-            missingDoc: { type: "ref", ref: "com.example.missing" },
             missingDef: { type: "ref", ref: "com.example.endpoint#missing" }
           }
         }
       }
     };
-    const main = mainSchema(
-      compileLexicons([endpoint, doc]),
-      "com.example.dangling"
+    expect(() => compileLexicons([endpoint, doc])).toThrow(
+      'Unknown reference "com.example.endpoint#missing" in Lexicon "com.example.dangling", definition "main", property "missingDef"'
     );
-    expect(() => v.parse(main, { missingDoc: {} })).toThrow(
-      'Unresolved reference "com.example.missing"'
+    // A name every plain object inherits is not a definition either.
+    expect(() =>
+      compileLexicons([
+        endpoint,
+        {
+          ...doc,
+          defs: {
+            main: {
+              type: "object",
+              properties: {
+                inherited: { type: "ref", ref: "com.example.endpoint#toString" }
+              }
+            }
+          }
+        }
+      ])
+    ).toThrow(
+      'Unknown reference "com.example.endpoint#toString" in Lexicon "com.example.dangling", definition "main", property "inherited"'
     );
-    expect(() => v.parse(main, { missingDef: {} })).toThrow(
-      'Unresolved reference "com.example.endpoint#missing"'
+  });
+
+  it("should refuse a union member in the set that a union cannot hold", () => {
+    // A union dispatches on `$type`, which only objects and records carry. A member in another document of the set that is a string used to compile and then throw from `v.safeParse()`.
+    const text: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.text",
+      defs: { main: { type: "string" } }
+    };
+    const holder: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.holder",
+      defs: {
+        main: {
+          type: "object",
+          properties: { u: { type: "union", refs: ["com.example.text"] } }
+        }
+      }
+    };
+    expect(() => compileLexicons([text, holder])).toThrow(
+      'Union member "com.example.text" in Lexicon "com.example.holder", definition "main", property "u" names a string, but a union holds only objects and records'
+    );
+  });
+
+  it("should fail validation, not throw, for a union member outside the set", () => {
+    // A union whose member is outside the set and unresolved used to throw from `v.safeParse()` for every input that reached the union, whatever its `$type`. Now only data that claims the missing member fails, with an issue naming it, and the members that resolve keep working.
+    const holder: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.holder",
+      defs: {
+        main: {
+          type: "object",
+          properties: {
+            u: { type: "union", refs: ["#known", "com.example.gone"] }
+          }
+        },
+        known: { type: "object", properties: {} }
+      }
+    };
+    const main = mainSchema(compileLexicons([holder]), "com.example.holder");
+    const missing = v.safeParse(main, { u: { $type: "com.example.gone" } });
+    expect(missing.success).toBe(false);
+    expect(missing.issues?.[0]?.message).toBe(
+      'Unresolved reference "com.example.gone" in Lexicon "com.example.holder"'
+    );
+    expect(
+      v.safeParse(main, { u: { $type: "com.example.holder#known" } }).success
+    ).toBe(true);
+    // The union is open, so a type it does not declare is still accepted.
+    expect(
+      v.safeParse(main, { u: { $type: "com.example.future" } }).success
+    ).toBe(true);
+    // A non-object where the reference is a plain `ref` fails with the same message, not a type error that hides it.
+    const { main: plain } = compileLexicon({
+      lexicon: 1,
+      id: "com.example.plain",
+      defs: {
+        main: {
+          type: "object",
+          properties: { r: { type: "ref", ref: "com.example.gone#thing" } }
+        }
+      }
+    });
+    if (plain?.kind !== "schema") {
+      throw new Error("expected a schema");
+    }
+    for (const r of [{}, "text", 1, { $type: "com.example.other" }]) {
+      expect(v.safeParse(plain, { r }).issues?.[0]?.message).toBe(
+        'Unresolved reference "com.example.gone#thing" in Lexicon "com.example.plain"'
+      );
+    }
+  });
+
+  it("should refuse two documents with the same id", () => {
+    // The second document was dropped without a word, so whichever file happened to be read first decided what every record of that type had to satisfy.
+    const first: LexiconDoc = {
+      lexicon: 1,
+      id: "com.example.twice",
+      defs: { main: { type: "token" } }
+    };
+    expect(() => compileLexicons([first, endpoint, { ...first }])).toThrow(
+      'Duplicate Lexicon "com.example.twice" in the set'
     );
   });
 
