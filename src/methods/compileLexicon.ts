@@ -45,6 +45,12 @@ import {
   type Expr,
   type LexiconSet
 } from "./expressions.js";
+import {
+  maxBytes,
+  maxGraphemes,
+  minBytes,
+  minGraphemes
+} from "./lengthActions.js";
 
 /**
  * A compiled definition: a Valibot schema, an XRPC definition, a space definition or a permission set definition.
@@ -111,6 +117,16 @@ const LEX: Readonly<Record<string, AnyFunction>> = {
 type Resolver = (nsid: string, name: string) => CompiledDefinition | undefined;
 
 /**
+ * The Valibot actions the evaluator replaces with equivalents that return the same results but skip counting a string's bytes or graphemes when its length already decides the limit.
+ */
+const FAST: Readonly<Record<string, AnyFunction>> = {
+  "v.maxBytes": maxBytes,
+  "v.maxGraphemes": maxGraphemes,
+  "v.minBytes": minBytes,
+  "v.minGraphemes": minGraphemes
+};
+
+/**
  * Evaluation environment interface.
  */
 interface Environment {
@@ -127,6 +143,9 @@ interface Environment {
  * @returns The function.
  */
 function lookup(callee: string): AnyFunction {
+  if (Object.hasOwn(FAST, callee)) {
+    return FAST[callee]!;
+  }
   const [namespace, name] = callee.split(".");
   const table: object = namespace === "v" ? v : LEX;
   // Callees are produced by `buildLexicon`, which only names functions that
