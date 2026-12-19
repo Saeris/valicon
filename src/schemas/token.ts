@@ -6,7 +6,7 @@ import {
   pipe,
   type SchemaWithPipe
 } from "valibot";
-import type { TokenLexiconMetadata } from "../types/index.js";
+import type { TokenLexiconMetadata } from "../types/metadata.js";
 
 /**
  * Token schema type.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
 import { readInteropFixture } from "../../__tests__/fixtures/interop.js";
-import { parseAtUri } from "../../utils/index.js";
+import { parseAtUri } from "../../utils/parseAtUri.js";
 import { atUri } from "../atUri.js";
 
 describe("atUri", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as v from "valibot";
-import { encodeBase32 } from "../../utils/index.js";
+import { encodeBase32 } from "../../utils/base32.js";
 import { cid } from "../cid.js";
 
 describe("cid", () => {

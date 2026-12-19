@@ -9,9 +9,9 @@ import {
   type SchemaWithPipe,
   string
 } from "valibot";
-import { maxDecodedBytes, minDecodedBytes } from "../actions/index.js";
+import { maxDecodedBytes, minDecodedBytes } from "../actions/decodedBytes.js";
 import { BYTES_REGEX } from "../regex.js";
-import type { BytesLexiconMetadata } from "../types/index.js";
+import type { BytesLexiconMetadata } from "../types/metadata.js";
 
 /**
  * Bytes options interface.

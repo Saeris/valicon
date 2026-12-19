@@ -1,4 +1,4 @@
-import type { LexiconDoc, LexiconJsonDoc } from "../types/index.js";
+import type { LexiconDoc, LexiconJsonDoc } from "../types/lexicon.js";
 import {
   assertLexiconDoc,
   type BuildConfig,

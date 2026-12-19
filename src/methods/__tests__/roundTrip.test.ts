@@ -5,7 +5,7 @@ import {
 } from "../../__tests__/fixtures/lexicons.js";
 import { resolvePlaceholder } from "../../__tests__/fixtures/samples.js";
 import { syntheticLexicons } from "../../__tests__/fixtures/synthetic.js";
-import type { LexiconDoc } from "../../types/index.js";
+import type { LexiconDoc } from "../../types/lexicon.js";
 import { compileLexicons } from "../compileLexicon.js";
 import { toLexicon } from "../toLexicon.js";
 

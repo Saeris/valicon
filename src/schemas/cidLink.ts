@@ -8,8 +8,8 @@ import {
   string,
   type StringSchema
 } from "valibot";
-import { cid, type CidAction } from "../actions/index.js";
-import type { CidLinkLexiconMetadata } from "../types/index.js";
+import { cid, type CidAction } from "../actions/cid.js";
+import type { CidLinkLexiconMetadata } from "../types/metadata.js";
 
 /**
  * CID link schema type.

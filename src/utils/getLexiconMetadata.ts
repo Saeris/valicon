@@ -1,4 +1,7 @@
-import type { BaseLexiconMetadata, LexiconMetadata } from "../types/index.js";
+import type {
+  BaseLexiconMetadata,
+  LexiconMetadata
+} from "../types/metadata.js";
 
 /**
  * Returns the pipeline items of a schema, or just the schema itself when it

@@ -1,4 +1,4 @@
-import type { LexiconDoc } from "../../types/index.js";
+import type { LexiconDoc } from "../../types/lexicon.js";
 
 /**
  * Hand-written documents that use the Lexicon features the published

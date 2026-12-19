@@ -4,7 +4,7 @@ import {
   type BaseValidation,
   type ErrorMessage
 } from "valibot";
-import { parseAtUri } from "../utils/index.js";
+import { parseAtUri } from "../utils/parseAtUri.js";
 
 /**
  * AT URI issue interface.

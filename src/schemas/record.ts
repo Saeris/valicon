@@ -8,11 +8,10 @@ import {
   type SchemaWithPipe
 } from "valibot";
 import type {
-  ObjectMode,
-  ObjectSchemaForMode,
   RecordKeyType,
   RecordLexiconMetadata
-} from "../types/index.js";
+} from "../types/metadata.js";
+import type { ObjectMode, ObjectSchemaForMode } from "../types/schema.js";
 import {
   type LexiconEntries,
   objectForMode,

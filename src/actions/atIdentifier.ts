@@ -4,7 +4,7 @@ import {
   type BaseValidation,
   type ErrorMessage
 } from "valibot";
-import { isAtIdentifier } from "../utils/index.js";
+import { isAtIdentifier } from "../utils/parseAtUri.js";
 
 /**
  * AT identifier issue interface.

@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import * as v from "valibot";
-import { datetime } from "../../actions/index.js";
-import { getLexiconMetadata } from "../../utils/index.js";
+import { datetime } from "../../actions/datetime.js";
+import { getLexiconMetadata } from "../../utils/getLexiconMetadata.js";
 import { record } from "../record.js";
 
 describe("record", () => {

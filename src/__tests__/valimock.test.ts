@@ -2,22 +2,20 @@ import { faker } from "@faker-js/faker";
 import { describe, expect, it, vi } from "vite-plus/test";
 import * as v from "valibot";
 import { Valimock } from "valimock";
-import {
-  atIdentifier,
-  atUri,
-  cid,
-  datetime,
-  did,
-  didPlc,
-  didWeb,
-  handle,
-  language,
-  nsid,
-  recordKey,
-  spaceRef,
-  tid,
-  uri
-} from "../actions/index.js";
+import { atIdentifier } from "../actions/atIdentifier.js";
+import { atUri } from "../actions/atUri.js";
+import { cid } from "../actions/cid.js";
+import { datetime } from "../actions/datetime.js";
+import { did } from "../actions/did.js";
+import { didPlc } from "../actions/didPlc.js";
+import { didWeb } from "../actions/didWeb.js";
+import { handle } from "../actions/handle.js";
+import { language } from "../actions/language.js";
+import { nsid } from "../actions/nsid.js";
+import { recordKey } from "../actions/recordKey.js";
+import { spaceRef } from "../actions/spaceRef.js";
+import { tid } from "../actions/tid.js";
+import { uri } from "../actions/uri.js";
 import { readLexiconFixtures } from "./fixtures/lexicons.js";
 import { resolvePlaceholder } from "./fixtures/samples.js";
 import { compileLexicons } from "../methods/compileLexicon.js";
