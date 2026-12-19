@@ -144,7 +144,7 @@ export const feed: LexiconDoc = {
 };
 
 /**
- * A space type declaration from the atproto Spaces alpha, with every optional field filled in. Its collections may come from any namespace.
+ * A space type declaration from the atproto Spaces beta, with every optional field filled in. Its collections may come from any namespace.
  */
 export const box: LexiconDoc = {
   lexicon: 1,
@@ -162,7 +162,7 @@ export const box: LexiconDoc = {
 };
 
 /**
- * An object pointing at a space and at a record, which the Spaces alpha may address with a space URI.
+ * An object pointing at a space and at a record, which the Spaces beta may address with a space URI.
  */
 export const pointer: LexiconDoc = {
   lexicon: 1,
@@ -180,7 +180,7 @@ export const pointer: LexiconDoc = {
 };
 
 /**
- * An OAuth permission set with every optional field filled in. Like a real one that grants a group account its calendars, it pairs a `repo` permission with a `space` permission from the Spaces alpha, and adds an `rpc` permission that inherits its audience.
+ * An OAuth permission set with every optional field filled in. Like a real one that grants a group account its calendars, it pairs a `repo` permission with a `space` permission from the Spaces beta, and adds an `rpc` permission that inherits its audience.
  */
 export const authManageBoxes: LexiconDoc = {
   lexicon: 1,

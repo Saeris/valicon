@@ -1,4 +1,5 @@
-import type { GenericSchema } from "valibot";
+import { type GenericSchema, is, pipe, string } from "valibot";
+import { nsid as nsidAction } from "../actions/nsid.js";
 import type { PermissionSetDefinition } from "../definitions/permissionSet.js";
 import type { SpaceDefinition } from "../definitions/space.js";
 import type { XrpcDefinition } from "../definitions/xrpc.js";
@@ -1300,6 +1301,25 @@ function convertSpace(definition: SpaceDefinition, context: Context): LexSpace {
       `The space "${definition.id}" needs a "key", the recommended space key scheme ("tid", "nsid", "any" or "literal:<value>"). @atproto/lex-document requires it.`,
       context.config
     );
+  }
+  // `@atproto/lex-document` counts the title in UTF-8 bytes. `@atproto/lexicon` counts UTF-16 code units, which is never more, so a title within the byte limit passes both.
+  const titleBytes = definition.title
+    ? new TextEncoder().encode(definition.title).length
+    : 0;
+  if (titleBytes > 64) {
+    handleError(
+      `The space "${definition.id}" has a "title" of ${titleBytes} bytes. @atproto/lex-document allows at most 64 bytes of UTF-8.`,
+      context.config
+    );
+  }
+  const collection = pipe(string(), nsidAction());
+  for (const entry of definition.collections) {
+    if (!is(collection, entry)) {
+      handleError(
+        `The space "${definition.id}" lists the collection ${JSON.stringify(entry)}, which is not an NSID. A space type's collections must be NSIDs, and the "*" wildcard is not allowed.`,
+        context.config
+      );
+    }
   }
   return {
     type: "space",

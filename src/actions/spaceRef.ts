@@ -78,9 +78,9 @@ function isSpaceRef(input: string): boolean {
 /**
  * Creates a space ref validation action.
  *
- * A space ref names a permissioned space from the atproto Spaces alpha, in the form `at:space/AUTHORITY/SPACE-TYPE/SKEY`, for example `at:space/did:plc:ewvi7nxzyoun6zhxrhs64oiz/com.example.forum/default`. The authority is the DID that owns the space, the space type the NSID of a `space` definition, and the space key follows the record key rules. This is the Lexicon `space-ref` string format.
+ * A space ref names a permissioned space from the atproto Spaces beta, in the form `at:space/AUTHORITY/SPACE-TYPE/SKEY`, for example `at:space/did:plc:ewvi7nxzyoun6zhxrhs64oiz/com.example.forum/default`. The authority is the DID that owns the space, the space type the NSID of a `space` definition, and the space key follows the record key rules. This is the Lexicon `space-ref` string format.
  *
- * Hint: A URI naming a record within a space is not a space ref. Use `atUri()` for those, which accepts both. As in the alpha, a `#/...` JSON Pointer fragment is allowed and query strings and trailing slashes are not. Use `parseAtUri()` to extract the parts.
+ * Hint: A URI naming a record within a space is not a space ref. Use `atUri()` for those, which accepts both. A `#/...` JSON Pointer fragment is allowed and query strings and trailing slashes are not, as in `isSpaceRefString` of `@atproto/syntax` 0.8.0, which `@atproto/lexicon` and `@atproto/lex-schema` validate the format with. The Spaces proposal only says a space ref ends at the space key, so other libraries may reject the fragment. Use `parseAtUri()` to extract the parts.
  *
  * @returns A space ref action.
  */
@@ -92,9 +92,9 @@ export function spaceRef<TInput extends string>(): SpaceRefAction<
 /**
  * Creates a space ref validation action.
  *
- * A space ref names a permissioned space from the atproto Spaces alpha, in the form `at:space/AUTHORITY/SPACE-TYPE/SKEY`, for example `at:space/did:plc:ewvi7nxzyoun6zhxrhs64oiz/com.example.forum/default`. The authority is the DID that owns the space, the space type the NSID of a `space` definition, and the space key follows the record key rules. This is the Lexicon `space-ref` string format.
+ * A space ref names a permissioned space from the atproto Spaces beta, in the form `at:space/AUTHORITY/SPACE-TYPE/SKEY`, for example `at:space/did:plc:ewvi7nxzyoun6zhxrhs64oiz/com.example.forum/default`. The authority is the DID that owns the space, the space type the NSID of a `space` definition, and the space key follows the record key rules. This is the Lexicon `space-ref` string format.
  *
- * Hint: A URI naming a record within a space is not a space ref. Use `atUri()` for those, which accepts both. As in the alpha, a `#/...` JSON Pointer fragment is allowed and query strings and trailing slashes are not. Use `parseAtUri()` to extract the parts.
+ * Hint: A URI naming a record within a space is not a space ref. Use `atUri()` for those, which accepts both. A `#/...` JSON Pointer fragment is allowed and query strings and trailing slashes are not, as in `isSpaceRefString` of `@atproto/syntax` 0.8.0, which `@atproto/lexicon` and `@atproto/lex-schema` validate the format with. The Spaces proposal only says a space ref ends at the space key, so other libraries may reject the fragment. Use `parseAtUri()` to extract the parts.
  *
  * @param message The error message.
  *

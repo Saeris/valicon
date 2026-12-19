@@ -78,7 +78,7 @@ v.parse(follow, {
 
 The underlying regexes are exported too (`DID_REGEX`, `HANDLE_REGEX`, ...), as is `parseAtUri()`.
 
-`atUri()` and `spaceRef()` follow the [atproto Spaces](https://atproto.how/atproto-spaces-field-guide/3-addressing) alpha, which addresses permissioned data with `at:space/` URIs: `at:space/AUTHORITY/SPACE-TYPE/KEY` names a space, and `/AUTHOR/COLLECTION/RKEY` after it names a record within the space. An `at-uri` field accepts both forms, as it does in the alpha's own packages, while `spaceRef()` only accepts a space. `parseAtUri()` returns `spaceType` and `skey` for a space URI, and `authorDid`, `collection` and `rkey` when it names a record. Spaces are an alpha feature of atproto, so this may change with it.
+`atUri()` and `spaceRef()` follow the public beta of [atproto Spaces](https://atproto.com/specs/space), which addresses permissioned data with `at:space/` URIs as the [Spaces proposal](https://github.com/bluesky-social/proposals/tree/main/0016-permissioned-data#addressing) describes: `at:space/AUTHORITY/SPACE-TYPE/KEY` names a space, and `/AUTHOR/COLLECTION/RKEY` after it names a record within the space. An `at-uri` field accepts both forms, as it does in Bluesky's own packages, while `spaceRef()` only accepts a space. Both give the same verdicts as `@atproto/syntax` 0.8.0, including a `#/...` fragment after a space ref, which it accepts. `parseAtUri()` returns `spaceType` and `skey` for a space URI, and `authorDid`, `collection` and `rkey` when it names a record. Spaces are in beta, so this may change with them.
 
 Lexicon types that have no Valibot equivalent are schemas:
 
@@ -97,9 +97,9 @@ A blob's `ref` must be a CID with the raw codec (`bafkrei...`), as atproto's own
 
 `query()`, `procedure()` and `subscription()` describe XRPC endpoints. They are plain descriptors holding the `parameters`, `input`, `output` and `message` schemas you validate requests and responses with.
 
-`space()` describes a space type declaration from the Spaces alpha the same way: `space("com.example.forum", { key: "any", collections: ["com.example.post"] })` names a kind of space and the record collections recommended for it, and `toLexicon()` turns it into a `space` definition. `key` and `collections` are required, as they are in `@atproto/lex-document` 0.2.0 and the field guide, and `toLexicon()` throws on a space without a `key`. The older `@atproto/lexicon` 0.7 treats `key` as optional, so `compileLexicon()` and `fromLexicon()` still read a document written without one.
+`space()` describes a space type declaration from the Spaces beta the same way: `space("com.example.forum", { key: "any", collections: ["com.example.post"] })` names a kind of space and the record collections recommended for it, and `toLexicon()` turns it into a `space` definition. `key` and `collections` are required, as they are in `@atproto/lex-document` 0.2.2 and the Spaces proposal, and `toLexicon()` throws on a space without a `key`, with a `title` over 64 bytes of UTF-8, or with a collection that is not an NSID (including the `*` wildcard), all of which `@atproto/lex-document` rejects. The older `@atproto/lexicon` 0.7 treats `key` as optional, so `compileLexicon()` and `fromLexicon()` still read a document written without one.
 
-`permissionSet()` describes a [permission set](https://atproto.com/specs/permission), the bundle of OAuth permissions a client requests with an `include:` scope: `permissionSet("com.example.authManage", { title: "Manage things", permissions: [{ type: "permission", resource: "repo", collection: ["com.example.thing"] }] })`. Each permission's parameters (`collection`, `action`, `lxm`, `aud`, `inheritAud`, and the Spaces alpha's `spaceType`, `authority`, `skey` and `manage`) are passed through as written, as `@atproto/lexicon` does: which resources and parameters a set may use is checked by the authorization server, not by Valicon.
+`permissionSet()` describes a [permission set](https://atproto.com/specs/permission), the bundle of OAuth permissions a client requests with an `include:` scope: `permissionSet("com.example.authManage", { title: "Manage things", permissions: [{ type: "permission", resource: "repo", collection: ["com.example.thing"] }] })`. Each permission's parameters (`collection`, `action`, `lxm`, `aud`, `inheritAud`, and the Spaces beta's `spaceType`, `authority`, `skey` and `manage`) are passed through as written, as `@atproto/lexicon` does: which resources and parameters a set may use is checked by the authorization server, not by Valicon.
 
 ### Describing records and generating Lexicons
 
@@ -146,7 +146,7 @@ A few Lexicon rules to keep in mind, all of which `toLexicon()` enforces with a 
 
 ### Generating schemas from existing Lexicons
 
-`fromLexicon()` emits a TypeScript module per Lexicon document, with one exported constant per definition, including permission sets and the `space` definitions and `space-ref` format of the Spaces alpha:
+`fromLexicon()` emits a TypeScript module per Lexicon document, with one exported constant per definition, including permission sets and the `space` definitions and `space-ref` format of the Spaces beta:
 
 ```ts
 import { readFileSync, writeFileSync } from "node:fs";

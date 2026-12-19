@@ -21,7 +21,7 @@ describe("spaceRef", () => {
     space,
     "at:space/did:plc:ewvi7nxzyoun6zhxrhs64oiz/com.example.box/self",
     "at:space/did:web:example.com/com.example.box/3jzfcijpj2z2a",
-    // The alpha's `isSpaceRefString` allows a JSON Pointer fragment, as an `at-uri` does.
+    // `isSpaceRefString` in `@atproto/syntax` 0.8.0 allows a JSON Pointer fragment, as an `at-uri` does, and `@atproto/lexicon` and `@atproto/lex-schema` validate the format with it.
     `${space}#/members`
   ])("should accept the space ref %s", (value) => {
     expect(v.safeParse(schema, value).success).toBe(true);

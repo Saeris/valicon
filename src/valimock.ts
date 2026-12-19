@@ -199,7 +199,7 @@ export function mockAtUri(faker: Faker): string {
 }
 
 /**
- * Generates a random space ref, the `at:space/` URI that names a space in the atproto Spaces alpha.
+ * Generates a random space ref, the `at:space/` URI that names a space in the atproto Spaces beta.
  *
  * @param faker The Faker instance.
  *

@@ -192,7 +192,7 @@ function parseSpaceUri(input: string, hash: number): AtUriParts | null {
  * record key a valid record key, and the fragment a JSON Pointer. Query
  * strings and trailing slashes are not allowed.
  *
- * The atproto Spaces alpha adds space URIs, `at:space/AUTHORITY/SPACE-TYPE/SKEY[/AUTHOR/COLLECTION/RKEY][#FRAGMENT]`, which are parsed with the same restrictions. The authority and the author must be DIDs, the space type an NSID and the space key a valid record key. Their parts include `spaceType` and `skey`, and `authorDid` when the URI names a record.
+ * The atproto Spaces beta adds space URIs, `at:space/AUTHORITY/SPACE-TYPE/SKEY[/AUTHOR/COLLECTION/RKEY][#FRAGMENT]`, which are parsed with the same restrictions. The authority and the author must be DIDs, the space type an NSID and the space key a valid record key. Their parts include `spaceType` and `skey`, and `authorDid` when the URI names a record.
  *
  * @param input The string to parse.
  *

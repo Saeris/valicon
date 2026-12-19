@@ -27,7 +27,7 @@ export function readLexiconFixtures(): LexiconDoc[] {
  * Reads the real-world permission sets in the fixtures directory, copied verbatim from projects that publish them under the MIT License:
  *
  * - `app.bsky.authCreatePosts` and `community.lexicon.calendar.authFull`, from the end-to-end tests of [flo-bit/atmo-events](https://github.com/flo-bit/atmo-events), Copyright (c) 2026 flo-bit. They grant `rpc` permissions with `inheritAud` and `repo` permissions with actions.
- * - `org.atgrp.authManageAdmin` and `org.atgrp.authParticipate`, from the [Atmosphere Groups specification](https://tangled.org/atmospheregroups.org/spec), Copyright (c) 2026 Atmosphere Groups contributors. They grant `space` permissions from the Spaces alpha, with `skey`, `manage` and `read_self`.
+ * - `org.atgrp.authManageAdmin` and `org.atgrp.authParticipate`, from the [Atmosphere Groups specification](https://tangled.org/atmospheregroups.org/spec), Copyright (c) 2026 Atmosphere Groups contributors. They grant `space` permissions, written during the Spaces alpha and unchanged in the beta, with `skey`, `manage` and `read_self`.
  */
 export function readPermissionSetFixtures(): LexiconDoc[] {
   return readDirectory(new URL("./permission-sets/", import.meta.url));

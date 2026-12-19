@@ -212,7 +212,7 @@ describe("toLexicon", () => {
   });
 
   it("should emit space type declarations and space references", () => {
-    // A protocol built on the Spaces alpha describes its space types in Valicon like its records, so they have to come back out as Lexicon.
+    // A protocol built on the Spaces beta describes its space types in Valicon like its records, so they have to come back out as Lexicon.
     expect(
       toLexicon(
         space("com.example.box", {
@@ -255,7 +255,7 @@ describe("toLexicon", () => {
   });
 
   it("should refuse to emit a space without a key", () => {
-    // `@atproto/lex-document` 0.2.0 rejects a space definition without a `key`, so a document Valicon wrote without one would not load in current atproto tooling. A definition compiled from an older document can still lack it, which its type allows, so the check has to happen here.
+    // `@atproto/lex-document` 0.2.2 rejects a space definition without a `key`, so a document Valicon wrote without one would not load in current atproto tooling. A definition compiled from an older document can still lack it, which its type allows, so the check has to happen here.
     const keyless = compileLexicon({
       lexicon: 1,
       id: "com.example.bare",
@@ -268,6 +268,37 @@ describe("toLexicon", () => {
     expect(toLexicon(keyless, { errorMode: "ignore" }).defs.main).toStrictEqual(
       { type: "space", collections: [] }
     );
+  });
+
+  it("should refuse to emit a space that the Spaces beta would reject", () => {
+    // The consent screen shows a space type's `title`, and `@atproto/lex-document` 0.2.2 rejects a declaration whose title is longer than 64 bytes of UTF-8, so 22 three-byte characters are too many although they are only 22 characters.
+    const forum = {
+      key: "any",
+      collections: ["com.example.post", "org.example.reaction"]
+    } as const;
+    for (const title of ["x".repeat(64), "日".repeat(21)]) {
+      expect(() =>
+        toLexicon(space("com.example.forum", { ...forum, title }))
+      ).not.toThrow();
+    }
+    for (const title of ["x".repeat(65), "日".repeat(22)]) {
+      expect(() =>
+        toLexicon(space("com.example.forum", { ...forum, title }))
+      ).toThrow('The space "com.example.forum" has a "title" of');
+    }
+    // `collections` is the default collection set of a `space:` permission, so the Spaces proposal forbids the `*` wildcard there, and `@atproto/lex-document` requires every entry to be an NSID. Collections from other namespaces are fine.
+    for (const collection of ["*", "post"]) {
+      expect(() =>
+        toLexicon(
+          space("com.example.forum", {
+            ...forum,
+            collections: ["com.example.post", collection]
+          })
+        )
+      ).toThrow(
+        `The space "com.example.forum" lists the collection ${JSON.stringify(collection)}, which is not an NSID`
+      );
+    }
   });
 
   it("should emit permission sets", () => {
