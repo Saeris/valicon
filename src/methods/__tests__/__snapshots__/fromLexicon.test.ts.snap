@@ -8,82 +8,93 @@ import * as lex from "@saeris/valicon";
 /**
  * Metadata tag on an atproto resource (eg, repo or record).
  */
-export const label = v.pipe(
-  lex.object("com.atproto.label.defs#label", {
-    ver: v.optional(
-      v.pipe(
-        v.number(),
-        v.integer(),
-        v.description("The AT Protocol version of the label object.")
+export const label = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.label.defs#label", {
+    ver: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.number(),
+        /* @__PURE__ */ v.integer(),
+        /* @__PURE__ */ v.description(
+          "The AT Protocol version of the label object."
+        )
       )
     ),
-    src: v.pipe(
-      v.string(),
-      lex.did(),
-      v.description("DID of the actor who created this label.")
+    src: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.did(),
+      /* @__PURE__ */ v.description("DID of the actor who created this label.")
     ),
-    uri: v.pipe(
-      v.string(),
-      lex.uri(),
-      v.description(
+    uri: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.uri(),
+      /* @__PURE__ */ v.description(
         "AT URI of the record, repository (account), or other resource that this label applies to."
       )
     ),
-    cid: v.optional(
-      v.pipe(
-        v.string(),
-        lex.cid(),
-        v.description(
+    cid: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.cid(),
+        /* @__PURE__ */ v.description(
           "Optionally, CID specifying the specific version of 'uri' resource this label applies to."
         )
       )
     ),
-    val: v.pipe(
-      v.string(),
-      v.maxBytes(128),
-      v.description("The short string name of the value or type of this label.")
+    val: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ v.maxBytes(128),
+      /* @__PURE__ */ v.description(
+        "The short string name of the value or type of this label."
+      )
     ),
-    neg: v.optional(
-      v.pipe(
-        v.boolean(),
-        v.description(
+    neg: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.boolean(),
+        /* @__PURE__ */ v.description(
           "If true, this is a negation label, overwriting a previous label."
         )
       )
     ),
-    cts: v.pipe(
-      v.string(),
-      lex.datetime(),
-      v.description("Timestamp when this label was created.")
+    cts: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.datetime(),
+      /* @__PURE__ */ v.description("Timestamp when this label was created.")
     ),
-    exp: v.optional(
-      v.pipe(
-        v.string(),
-        lex.datetime(),
-        v.description(
+    exp: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.datetime(),
+        /* @__PURE__ */ v.description(
           "Timestamp at which this label expires (no longer applies)."
         )
       )
     ),
-    sig: v.optional(
-      v.pipe(lex.bytes(), v.description("Signature of dag-cbor encoded label."))
+    sig: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ lex.bytes(),
+        /* @__PURE__ */ v.description("Signature of dag-cbor encoded label.")
+      )
     )
   }),
-  v.description("Metadata tag on an atproto resource (eg, repo or record).")
+  /* @__PURE__ */ v.description(
+    "Metadata tag on an atproto resource (eg, repo or record)."
+  )
 );
 
 /**
  * Metadata tag on an atproto record, published by the author within the record. Note that schemas should use #selfLabels, not #selfLabel.
  */
-export const selfLabel = v.pipe(
-  lex.object("com.atproto.label.defs#selfLabel", {
-    val: v.pipe(
-      v.string(),
-      v.maxBytes(128),
-      v.description("The short string name of the value or type of this label.")
+export const selfLabel = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.label.defs#selfLabel", {
+    val: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ v.maxBytes(128),
+      /* @__PURE__ */ v.description(
+        "The short string name of the value or type of this label."
+      )
     )
   }),
-  v.description(
+  /* @__PURE__ */ v.description(
     "Metadata tag on an atproto record, published by the author within the record. Note that schemas should use #selfLabels, not #selfLabel."
   )
 );
@@ -91,9 +102,14 @@ export const selfLabel = v.pipe(
 /**
  * Metadata tags on an atproto record, published by the author within the record.
  */
-export const selfLabels = v.pipe(
-  lex.object("com.atproto.label.defs#selfLabels", { values: v.pipe(v.array(selfLabel), v.maxLength(10)) }),
-  v.description(
+export const selfLabels = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.label.defs#selfLabels", {
+    values: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.array(selfLabel),
+      /* @__PURE__ */ v.maxLength(10)
+    )
+  }),
+  /* @__PURE__ */ v.description(
     "Metadata tags on an atproto record, published by the author within the record."
   )
 );
@@ -101,29 +117,36 @@ export const selfLabels = v.pipe(
 /**
  * Strings which describe the label in the UI, localized into a specific language.
  */
-export const labelValueDefinitionStrings = v.pipe(
-  lex.object("com.atproto.label.defs#labelValueDefinitionStrings", {
-    lang: v.pipe(
-      v.string(),
-      lex.language(),
-      v.description("The code of the language these strings are written in.")
-    ),
-    name: v.pipe(
-      v.string(),
-      v.maxBytes(640),
-      v.maxGraphemes(64),
-      v.description("A short human-readable name for the label.")
-    ),
-    description: v.pipe(
-      v.string(),
-      v.maxBytes(100000),
-      v.maxGraphemes(10000),
-      v.description(
-        "A longer description of what the label means and why it might be applied."
+export const labelValueDefinitionStrings = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object(
+    "com.atproto.label.defs#labelValueDefinitionStrings",
+    {
+      lang: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.language(),
+        /* @__PURE__ */ v.description(
+          "The code of the language these strings are written in."
+        )
+      ),
+      name: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ v.maxBytes(640),
+        /* @__PURE__ */ v.maxGraphemes(64),
+        /* @__PURE__ */ v.description(
+          "A short human-readable name for the label."
+        )
+      ),
+      description: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ v.maxBytes(100000),
+        /* @__PURE__ */ v.maxGraphemes(10000),
+        /* @__PURE__ */ v.description(
+          "A longer description of what the label means and why it might be applied."
+        )
       )
-    )
-  }),
-  v.description(
+    }
+  ),
+  /* @__PURE__ */ v.description(
     "Strings which describe the label in the UI, localized into a specific language."
   )
 );
@@ -131,56 +154,56 @@ export const labelValueDefinitionStrings = v.pipe(
 /**
  * Declares a label value and its expected interpretations and behaviors.
  */
-export const labelValueDefinition = v.pipe(
-  lex.object("com.atproto.label.defs#labelValueDefinition", {
-    identifier: v.pipe(
-      v.string(),
-      v.maxBytes(100),
-      v.maxGraphemes(100),
-      v.description(
+export const labelValueDefinition = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.label.defs#labelValueDefinition", {
+    identifier: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ v.maxBytes(100),
+      /* @__PURE__ */ v.maxGraphemes(100),
+      /* @__PURE__ */ v.description(
         "The value of the label being defined. Must only include lowercase ascii and the '-' character ([a-z-]+)."
       )
     ),
-    severity: v.pipe(
-      v.string(),
-      lex.knownValues(["inform", "alert", "none"]),
-      v.description(
+    severity: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.knownValues(["inform", "alert", "none"]),
+      /* @__PURE__ */ v.description(
         "How should a client visually convey this label? 'inform' means neutral and informational; 'alert' means negative and warning; 'none' means show nothing."
       )
     ),
-    blurs: v.pipe(
-      v.string(),
-      lex.knownValues(["content", "media", "none"]),
-      v.description(
+    blurs: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.knownValues(["content", "media", "none"]),
+      /* @__PURE__ */ v.description(
         "What should this label hide in the UI, if applied? 'content' hides all of the target; 'media' hides the images/video/audio; 'none' hides nothing."
       )
     ),
-    defaultSetting: v.optional(
-      v.pipe(
-        v.string(),
-        lex.knownValues(["ignore", "warn", "hide"]),
-        v.description("The default setting for this label.")
+    defaultSetting: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.knownValues(["ignore", "warn", "hide"]),
+        /* @__PURE__ */ v.description("The default setting for this label.")
       ),
       "warn"
     ),
-    adultOnly: v.optional(
-      v.pipe(
-        v.boolean(),
-        v.description(
+    adultOnly: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.boolean(),
+        /* @__PURE__ */ v.description(
           "Does the user need to have adult content enabled in order to configure this label?"
         )
       )
     ),
-    locales: v.array(labelValueDefinitionStrings)
+    locales: /* @__PURE__ */ v.array(labelValueDefinitionStrings)
   }),
-  v.description(
+  /* @__PURE__ */ v.description(
     "Declares a label value and its expected interpretations and behaviors."
   )
 );
 
-export const labelValue = v.pipe(
-  v.string(),
-  lex.knownValues([
+export const labelValue = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ v.string(),
+  /* @__PURE__ */ lex.knownValues([
     "!hide",
     "!warn",
     "!no-unauthenticated",
@@ -190,7 +213,7 @@ export const labelValue = v.pipe(
     "graphic-media",
     "bot"
   ]),
-  lex.id("com.atproto.label.defs#labelValue")
+  /* @__PURE__ */ lex.id("com.atproto.label.defs#labelValue")
 );
 "
 `;
@@ -204,18 +227,29 @@ import * as AppBskyFeedDefs from "./app.bsky.feed.defs.js";
 /**
  * Gets post views for a specified list of posts (by AT-URI). This is sometimes referred to as 'hydrating' a 'feed skeleton'.
  */
-export const main = lex.query("app.bsky.feed.getPosts", {
+export const main = /* @__PURE__ */ lex.query("app.bsky.feed.getPosts", {
   description: "Gets post views for a specified list of posts (by AT-URI). This is sometimes referred to as 'hydrating' a 'feed skeleton'.",
-  parameters: v.looseObject({
-    uris: v.pipe(
-      v.array(v.pipe(v.string(), lex.atUri())),
-      v.maxLength(25),
-      v.description("List of post AT-URIs to return hydrated views for.")
+  parameters: /* @__PURE__ */ v.looseObject({
+    uris: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.array(
+        /* @__PURE__ */ v.pipe(
+          /* @__PURE__ */ v.string(),
+          /* @__PURE__ */ lex.atUri()
+        )
+      ),
+      /* @__PURE__ */ v.maxLength(25),
+      /* @__PURE__ */ v.description(
+        "List of post AT-URIs to return hydrated views for."
+      )
     )
   }),
   output: {
     encoding: "application/json",
-    schema: v.looseObject({ posts: v.array(v.lazy(() => AppBskyFeedDefs.postView)) })
+    schema: /* @__PURE__ */ v.looseObject({
+      posts: /* @__PURE__ */ v.array(
+        /* @__PURE__ */ v.lazy(() => AppBskyFeedDefs.postView)
+      )
+    })
   }
 });
 "
@@ -238,12 +272,20 @@ import * as ComAtprotoRepoStrongRef from "./com.atproto.repo.strongRef.js";
 /**
  * Deprecated. Use app.bsky.richtext instead -- A text segment. Start is inclusive, end is exclusive. Indices are for utf16-encoded strings.
  */
-export const textSlice = v.pipe(
-  lex.object("app.bsky.feed.post#textSlice", {
-    start: v.pipe(v.number(), v.integer(), v.minValue(0)),
-    end: v.pipe(v.number(), v.integer(), v.minValue(0))
+export const textSlice = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("app.bsky.feed.post#textSlice", {
+    start: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.number(),
+      /* @__PURE__ */ v.integer(),
+      /* @__PURE__ */ v.minValue(0)
+    ),
+    end: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.number(),
+      /* @__PURE__ */ v.integer(),
+      /* @__PURE__ */ v.minValue(0)
+    )
   }),
-  v.description(
+  /* @__PURE__ */ v.description(
     "Deprecated. Use app.bsky.richtext instead -- A text segment. Start is inclusive, end is exclusive. Indices are for utf16-encoded strings."
   )
 );
@@ -251,98 +293,115 @@ export const textSlice = v.pipe(
 /**
  * Deprecated: use facets instead.
  */
-export const entity = v.pipe(
-  lex.object("app.bsky.feed.post#entity", {
+export const entity = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("app.bsky.feed.post#entity", {
     index: textSlice,
-    type: v.pipe(
-      v.string(),
-      v.description("Expected values are 'mention' and 'link'.")
+    type: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ v.description("Expected values are 'mention' and 'link'.")
     ),
-    value: v.string()
+    value: /* @__PURE__ */ v.string()
   }),
-  v.description("Deprecated: use facets instead.")
+  /* @__PURE__ */ v.description("Deprecated: use facets instead.")
 );
 
-export const replyRef = lex.object("app.bsky.feed.post#replyRef", {
-  root: v.lazy(() => ComAtprotoRepoStrongRef.main),
-  parent: v.lazy(() => ComAtprotoRepoStrongRef.main)
+export const replyRef = /* @__PURE__ */ lex.object("app.bsky.feed.post#replyRef", {
+  root: /* @__PURE__ */ v.lazy(() => ComAtprotoRepoStrongRef.main),
+  parent: /* @__PURE__ */ v.lazy(() => ComAtprotoRepoStrongRef.main)
 });
 
 /**
  * Record containing a Bluesky post.
  */
-export const main = v.pipe(
-  lex.record(
+export const main = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.record(
     "app.bsky.feed.post",
     {
-      text: v.pipe(
-        v.string(),
-        v.maxBytes(3000),
-        v.maxGraphemes(300),
-        v.description(
+      text: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ v.maxBytes(3000),
+        /* @__PURE__ */ v.maxGraphemes(300),
+        /* @__PURE__ */ v.description(
           "The primary post content. May be an empty string, if there are embeds."
         )
       ),
-      entities: v.optional(
-        v.pipe(
-          v.array(entity),
-          v.description("DEPRECATED: replaced by app.bsky.richtext.facet.")
+      entities: /* @__PURE__ */ v.optional(
+        /* @__PURE__ */ v.pipe(
+          /* @__PURE__ */ v.array(entity),
+          /* @__PURE__ */ v.description(
+            "DEPRECATED: replaced by app.bsky.richtext.facet."
+          )
         )
       ),
-      facets: v.optional(
-        v.pipe(
-          v.array(v.lazy(() => AppBskyRichtextFacet.main)),
-          v.description("Annotations of text (mentions, URLs, hashtags, etc)")
+      facets: /* @__PURE__ */ v.optional(
+        /* @__PURE__ */ v.pipe(
+          /* @__PURE__ */ v.array(
+            /* @__PURE__ */ v.lazy(() => AppBskyRichtextFacet.main)
+          ),
+          /* @__PURE__ */ v.description(
+            "Annotations of text (mentions, URLs, hashtags, etc)"
+          )
         )
       ),
-      reply: v.optional(replyRef),
-      embed: v.optional(
-        lex.union([
-          v.lazy(() => AppBskyEmbedImages.main),
-          v.lazy(() => AppBskyEmbedVideo.main),
-          v.lazy(() => AppBskyEmbedGallery.main),
-          v.lazy(() => AppBskyEmbedExternal.main),
-          v.lazy(() => AppBskyEmbedRecord.main),
-          v.lazy(() => AppBskyEmbedRecordWithMedia.main)
+      reply: /* @__PURE__ */ v.optional(replyRef),
+      embed: /* @__PURE__ */ v.optional(
+        /* @__PURE__ */ lex.union([
+          /* @__PURE__ */ v.lazy(() => AppBskyEmbedImages.main),
+          /* @__PURE__ */ v.lazy(() => AppBskyEmbedVideo.main),
+          /* @__PURE__ */ v.lazy(() => AppBskyEmbedGallery.main),
+          /* @__PURE__ */ v.lazy(() => AppBskyEmbedExternal.main),
+          /* @__PURE__ */ v.lazy(() => AppBskyEmbedRecord.main),
+          /* @__PURE__ */ v.lazy(() => AppBskyEmbedRecordWithMedia.main)
         ])
       ),
-      langs: v.optional(
-        v.pipe(
-          v.array(v.pipe(v.string(), lex.language())),
-          v.maxLength(3),
-          v.description(
+      langs: /* @__PURE__ */ v.optional(
+        /* @__PURE__ */ v.pipe(
+          /* @__PURE__ */ v.array(
+            /* @__PURE__ */ v.pipe(
+              /* @__PURE__ */ v.string(),
+              /* @__PURE__ */ lex.language()
+            )
+          ),
+          /* @__PURE__ */ v.maxLength(3),
+          /* @__PURE__ */ v.description(
             "Indicates human language of post primary text content."
           )
         )
       ),
-      labels: v.optional(
-        v.pipe(
-          lex.union([v.lazy(() => ComAtprotoLabelDefs.selfLabels)]),
-          v.description(
+      labels: /* @__PURE__ */ v.optional(
+        /* @__PURE__ */ v.pipe(
+          /* @__PURE__ */ lex.union([/* @__PURE__ */ v.lazy(() => ComAtprotoLabelDefs.selfLabels)]),
+          /* @__PURE__ */ v.description(
             "Self-label values for this post. Effectively content warnings."
           )
         )
       ),
-      tags: v.optional(
-        v.pipe(
-          v.array(v.pipe(v.string(), v.maxBytes(640), v.maxGraphemes(64))),
-          v.maxLength(8),
-          v.description(
+      tags: /* @__PURE__ */ v.optional(
+        /* @__PURE__ */ v.pipe(
+          /* @__PURE__ */ v.array(
+            /* @__PURE__ */ v.pipe(
+              /* @__PURE__ */ v.string(),
+              /* @__PURE__ */ v.maxBytes(640),
+              /* @__PURE__ */ v.maxGraphemes(64)
+            )
+          ),
+          /* @__PURE__ */ v.maxLength(8),
+          /* @__PURE__ */ v.description(
             "Additional hashtags, in addition to any included in post text and facets."
           )
         )
       ),
-      createdAt: v.pipe(
-        v.string(),
-        lex.datetime(),
-        v.description(
+      createdAt: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.datetime(),
+        /* @__PURE__ */ v.description(
           "Client-declared timestamp when this post was originally created."
         )
       )
     },
     { key: "tid" }
   ),
-  v.description("Record containing a Bluesky post.")
+  /* @__PURE__ */ v.description("Record containing a Bluesky post.")
 );
 "
 `;
@@ -355,111 +414,126 @@ import * as lex from "@saeris/valicon";
 /**
  * A repo operation, ie a mutation of a single record.
  */
-export const repoOp = v.pipe(
-  lex.object("com.atproto.sync.subscribeRepos#repoOp", {
-    action: v.pipe(v.string(), lex.knownValues(["create", "update", "delete"])),
-    path: v.string(),
-    cid: v.nullable(
-      v.pipe(
-        lex.cidLink(),
-        v.description(
+export const repoOp = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.sync.subscribeRepos#repoOp", {
+    action: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.knownValues(["create", "update", "delete"])
+    ),
+    path: /* @__PURE__ */ v.string(),
+    cid: /* @__PURE__ */ v.nullable(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ lex.cidLink(),
+        /* @__PURE__ */ v.description(
           "For creates and updates, the new record CID. For deletions, null."
         )
       )
     ),
-    prev: v.optional(
-      v.pipe(
-        lex.cidLink(),
-        v.description(
+    prev: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ lex.cidLink(),
+        /* @__PURE__ */ v.description(
           "For updates and deletes, the previous record CID (required for inductive firehose). For creations, field should not be defined."
         )
       )
     )
   }),
-  v.description("A repo operation, ie a mutation of a single record.")
+  /* @__PURE__ */ v.description(
+    "A repo operation, ie a mutation of a single record."
+  )
 );
 
 /**
  * Represents an update of repository state. Note that empty commits are allowed, which include no repo data changes, but an update to rev and signature.
  */
-export const commit = v.pipe(
-  lex.object("com.atproto.sync.subscribeRepos#commit", {
-    seq: v.pipe(
-      v.number(),
-      v.integer(),
-      v.description("The stream sequence number of this message.")
+export const commit = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.sync.subscribeRepos#commit", {
+    seq: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.number(),
+      /* @__PURE__ */ v.integer(),
+      /* @__PURE__ */ v.description(
+        "The stream sequence number of this message."
+      )
     ),
-    rebase: v.pipe(v.boolean(), v.description("DEPRECATED -- unused")),
-    tooBig: v.pipe(
-      v.boolean(),
-      v.description(
+    rebase: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.boolean(),
+      /* @__PURE__ */ v.description("DEPRECATED -- unused")
+    ),
+    tooBig: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.boolean(),
+      /* @__PURE__ */ v.description(
         "DEPRECATED -- replaced by #sync event and data limits. Indicates that this commit contained too many ops, or data size was too large. Consumers will need to make a separate request to get missing data."
       )
     ),
-    repo: v.pipe(
-      v.string(),
-      lex.did(),
-      v.description(
+    repo: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.did(),
+      /* @__PURE__ */ v.description(
         "The repo this event comes from. Note that all other message types name this field 'did'."
       )
     ),
-    commit: v.pipe(lex.cidLink(), v.description("Repo commit object CID.")),
-    rev: v.pipe(
-      v.string(),
-      lex.tid(),
-      v.description(
+    commit: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ lex.cidLink(),
+      /* @__PURE__ */ v.description("Repo commit object CID.")
+    ),
+    rev: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.tid(),
+      /* @__PURE__ */ v.description(
         "The rev of the emitted commit. Note that this information is also in the commit object included in blocks, unless this is a tooBig event."
       )
     ),
-    since: v.nullable(
-      v.pipe(
-        v.string(),
-        lex.tid(),
-        v.description(
+    since: /* @__PURE__ */ v.nullable(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.tid(),
+        /* @__PURE__ */ v.description(
           "The rev of the last emitted commit from this repo (if any)."
         )
       )
     ),
-    blocks: v.pipe(
-      lex.bytes({ maxLength: 2000000 }),
-      v.description(
+    blocks: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ lex.bytes({ maxLength: 2000000 }),
+      /* @__PURE__ */ v.description(
         "CAR file containing relevant blocks, as a diff since the previous repo state. The commit must be included as a block, and the commit block CID must be the first entry in the CAR header 'roots' list."
       )
     ),
-    ops: v.pipe(
-      v.array(
-        v.pipe(
+    ops: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.array(
+        /* @__PURE__ */ v.pipe(
           repoOp,
-          v.description(
+          /* @__PURE__ */ v.description(
             "List of repo mutation operations in this commit (eg, records created, updated, or deleted)."
           )
         )
       ),
-      v.maxLength(200)
+      /* @__PURE__ */ v.maxLength(200)
     ),
-    blobs: v.array(
-      v.pipe(
-        lex.cidLink(),
-        v.description(
+    blobs: /* @__PURE__ */ v.array(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ lex.cidLink(),
+        /* @__PURE__ */ v.description(
           "DEPRECATED -- will soon always be empty. List of new blobs (by CID) referenced by records in this commit."
         )
       )
     ),
-    prevData: v.optional(
-      v.pipe(
-        lex.cidLink(),
-        v.description(
+    prevData: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ lex.cidLink(),
+        /* @__PURE__ */ v.description(
           "The root CID of the MST tree for the previous commit from this repo (indicated by the 'since' revision field in this message). Corresponds to the 'data' field in the repo commit object. NOTE: this field is effectively required for the 'inductive' version of firehose."
         )
       )
     ),
-    time: v.pipe(
-      v.string(),
-      lex.datetime(),
-      v.description("Timestamp of when this message was originally broadcast.")
+    time: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.datetime(),
+      /* @__PURE__ */ v.description(
+        "Timestamp of when this message was originally broadcast."
+      )
     )
   }),
-  v.description(
+  /* @__PURE__ */ v.description(
     "Represents an update of repository state. Note that empty commits are allowed, which include no repo data changes, but an update to rev and signature."
   )
 );
@@ -467,39 +541,43 @@ export const commit = v.pipe(
 /**
  * Updates the repo to a new state, without necessarily including that state on the firehose. Used to recover from broken commit streams, data loss incidents, or in situations where upstream host does not know recent state of the repository.
  */
-export const sync = v.pipe(
-  lex.object("com.atproto.sync.subscribeRepos#sync", {
-    seq: v.pipe(
-      v.number(),
-      v.integer(),
-      v.description("The stream sequence number of this message.")
+export const sync = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.sync.subscribeRepos#sync", {
+    seq: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.number(),
+      /* @__PURE__ */ v.integer(),
+      /* @__PURE__ */ v.description(
+        "The stream sequence number of this message."
+      )
     ),
-    did: v.pipe(
-      v.string(),
-      lex.did(),
-      v.description(
+    did: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.did(),
+      /* @__PURE__ */ v.description(
         "The account this repo event corresponds to. Must match that in the commit object."
       )
     ),
-    blocks: v.pipe(
-      lex.bytes({ maxLength: 10000 }),
-      v.description(
+    blocks: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ lex.bytes({ maxLength: 10000 }),
+      /* @__PURE__ */ v.description(
         "CAR file containing the commit, as a block. The CAR header must include the commit block CID as the first 'root'."
       )
     ),
-    rev: v.pipe(
-      v.string(),
-      v.description(
+    rev: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ v.description(
         "The rev of the commit. This value must match that in the commit object."
       )
     ),
-    time: v.pipe(
-      v.string(),
-      lex.datetime(),
-      v.description("Timestamp of when this message was originally broadcast.")
+    time: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.datetime(),
+      /* @__PURE__ */ v.description(
+        "Timestamp of when this message was originally broadcast."
+      )
     )
   }),
-  v.description(
+  /* @__PURE__ */ v.description(
     "Updates the repo to a new state, without necessarily including that state on the firehose. Used to recover from broken commit streams, data loss incidents, or in situations where upstream host does not know recent state of the repository."
   )
 );
@@ -507,22 +585,31 @@ export const sync = v.pipe(
 /**
  * Represents a change to an account's identity. Could be an updated handle, signing key, or pds hosting endpoint. Serves as a prod to all downstream services to refresh their identity cache.
  */
-export const identity = v.pipe(
-  lex.object("com.atproto.sync.subscribeRepos#identity", {
-    seq: v.pipe(v.number(), v.integer()),
-    did: v.pipe(v.string(), lex.did()),
-    time: v.pipe(v.string(), lex.datetime()),
-    handle: v.optional(
-      v.pipe(
-        v.string(),
-        lex.handle(),
-        v.description(
+export const identity = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.sync.subscribeRepos#identity", {
+    seq: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.number(),
+      /* @__PURE__ */ v.integer()
+    ),
+    did: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.did()
+    ),
+    time: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.datetime()
+    ),
+    handle: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.handle(),
+        /* @__PURE__ */ v.description(
           "The current handle for the account, or 'handle.invalid' if validation fails. This field is optional, might have been validated or passed-through from an upstream source. Semantics and behaviors for PDS vs Relay may evolve in the future; see atproto specs for more details."
         )
       )
     )
   }),
-  v.description(
+  /* @__PURE__ */ v.description(
     "Represents a change to an account's identity. Could be an updated handle, signing key, or pds hosting endpoint. Serves as a prod to all downstream services to refresh their identity cache."
   )
 );
@@ -530,21 +617,30 @@ export const identity = v.pipe(
 /**
  * Represents a change to an account's status on a host (eg, PDS or Relay). The semantics of this event are that the status is at the host which emitted the event, not necessarily that at the currently active PDS. Eg, a Relay takedown would emit a takedown with active=false, even if the PDS is still active.
  */
-export const account = v.pipe(
-  lex.object("com.atproto.sync.subscribeRepos#account", {
-    seq: v.pipe(v.number(), v.integer()),
-    did: v.pipe(v.string(), lex.did()),
-    time: v.pipe(v.string(), lex.datetime()),
-    active: v.pipe(
-      v.boolean(),
-      v.description(
+export const account = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.object("com.atproto.sync.subscribeRepos#account", {
+    seq: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.number(),
+      /* @__PURE__ */ v.integer()
+    ),
+    did: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.did()
+    ),
+    time: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.string(),
+      /* @__PURE__ */ lex.datetime()
+    ),
+    active: /* @__PURE__ */ v.pipe(
+      /* @__PURE__ */ v.boolean(),
+      /* @__PURE__ */ v.description(
         "Indicates that the account has a repository which can be fetched from the host that emitted this event."
       )
     ),
-    status: v.optional(
-      v.pipe(
-        v.string(),
-        lex.knownValues([
+    status: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.knownValues([
           "takendown",
           "suspended",
           "deleted",
@@ -552,37 +648,42 @@ export const account = v.pipe(
           "desynchronized",
           "throttled"
         ]),
-        v.description(
+        /* @__PURE__ */ v.description(
           "If active=false, this optional field indicates a reason for why the account is not active."
         )
       )
     )
   }),
-  v.description(
+  /* @__PURE__ */ v.description(
     "Represents a change to an account's status on a host (eg, PDS or Relay). The semantics of this event are that the status is at the host which emitted the event, not necessarily that at the currently active PDS. Eg, a Relay takedown would emit a takedown with active=false, even if the PDS is still active."
   )
 );
 
-export const info = lex.object("com.atproto.sync.subscribeRepos#info", {
-  name: v.pipe(v.string(), lex.knownValues(["OutdatedCursor"])),
-  message: v.optional(v.string())
+export const info = /* @__PURE__ */ lex.object("com.atproto.sync.subscribeRepos#info", {
+  name: /* @__PURE__ */ v.pipe(
+    /* @__PURE__ */ v.string(),
+    /* @__PURE__ */ lex.knownValues(["OutdatedCursor"])
+  ),
+  message: /* @__PURE__ */ v.optional(/* @__PURE__ */ v.string())
 });
 
 /**
  * Repository event stream, aka Firehose endpoint. Outputs repo commits with diff data, and identity update events, for all repositories on the current server. See the atproto specifications for details around stream sequencing, repo versioning, CAR diff format, and more. Public and does not require auth; implemented by PDS and Relay.
  */
-export const main = lex.subscription("com.atproto.sync.subscribeRepos", {
+export const main = /* @__PURE__ */ lex.subscription("com.atproto.sync.subscribeRepos", {
   description: "Repository event stream, aka Firehose endpoint. Outputs repo commits with diff data, and identity update events, for all repositories on the current server. See the atproto specifications for details around stream sequencing, repo versioning, CAR diff format, and more. Public and does not require auth; implemented by PDS and Relay.",
-  parameters: v.looseObject({
-    cursor: v.optional(
-      v.pipe(
-        v.number(),
-        v.integer(),
-        v.description("The last known event seq number to backfill from.")
+  parameters: /* @__PURE__ */ v.looseObject({
+    cursor: /* @__PURE__ */ v.optional(
+      /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.number(),
+        /* @__PURE__ */ v.integer(),
+        /* @__PURE__ */ v.description(
+          "The last known event seq number to backfill from."
+        )
       )
     )
   }),
-  message: { schema: lex.union([commit, sync, identity, account, info]) },
+  message: { schema: /* @__PURE__ */ lex.union([commit, sync, identity, account, info]) },
   errors: [
     { name: "FutureCursor" },
     {
@@ -602,49 +703,66 @@ import * as lex from "@saeris/valicon";
 /**
  * How guests attend.
  */
-export const mode = v.pipe(
-  v.string(),
-  lex.knownValues(["hybrid", "inperson", "virtual"]),
-  v.description("How guests attend."),
-  lex.defaultValue("inperson"),
-  lex.id("com.example.invite#mode")
+export const mode = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ v.string(),
+  /* @__PURE__ */ lex.knownValues(["hybrid", "inperson", "virtual"]),
+  /* @__PURE__ */ v.description("How guests attend."),
+  /* @__PURE__ */ lex.defaultValue("inperson"),
+  /* @__PURE__ */ lex.id("com.example.invite#mode")
 );
 
-export const capacity = v.pipe(
-  v.number(),
-  v.integer(),
-  v.minValue(0),
-  lex.defaultValue(100),
-  lex.id("com.example.invite#capacity")
+export const capacity = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ v.number(),
+  /* @__PURE__ */ v.integer(),
+  /* @__PURE__ */ v.minValue(0),
+  /* @__PURE__ */ lex.defaultValue(100),
+  /* @__PURE__ */ lex.id("com.example.invite#capacity")
 );
 
 /**
  * An invitation to an event.
  */
-export const main = v.pipe(
-  lex.record(
+export const main = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ lex.record(
     "com.example.invite",
     {
-      status: v.pipe(
-        v.string(),
-        lex.knownValues(["pending", "accepted", "declined"]),
-        lex.defaultValue("pending")
+      status: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.string(),
+        /* @__PURE__ */ lex.knownValues(["pending", "accepted", "declined"]),
+        /* @__PURE__ */ lex.defaultValue("pending")
       ),
-      seats: v.pipe(v.number(), v.integer(), v.minValue(1), lex.defaultValue(1)),
-      plusOne: v.pipe(v.boolean(), lex.defaultValue(false)),
-      note: v.nullable(v.pipe(v.string(), lex.defaultValue(""))),
+      seats: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.number(),
+        /* @__PURE__ */ v.integer(),
+        /* @__PURE__ */ v.minValue(1),
+        /* @__PURE__ */ lex.defaultValue(1)
+      ),
+      plusOne: /* @__PURE__ */ v.pipe(
+        /* @__PURE__ */ v.boolean(),
+        /* @__PURE__ */ lex.defaultValue(false)
+      ),
+      note: /* @__PURE__ */ v.nullable(
+        /* @__PURE__ */ v.pipe(
+          /* @__PURE__ */ v.string(),
+          /* @__PURE__ */ lex.defaultValue("")
+        )
+      ),
       mode: mode,
-      capacity: v.optional(capacity)
+      capacity: /* @__PURE__ */ v.optional(capacity)
     },
     {
       key: "tid",
       objectDescription: "Who is invited, and how many seats they hold."
     }
   ),
-  v.description("An invitation to an event.")
+  /* @__PURE__ */ v.description("An invitation to an event.")
 );
 
-export const listed = v.pipe(v.boolean(), lex.defaultValue(true), lex.id("com.example.invite#listed"));
+export const listed = /* @__PURE__ */ v.pipe(
+  /* @__PURE__ */ v.boolean(),
+  /* @__PURE__ */ lex.defaultValue(true),
+  /* @__PURE__ */ lex.id("com.example.invite#listed")
+);
 "
 `;
 
@@ -656,7 +774,7 @@ import * as lex from "@saeris/valicon";
 /**
  * For sessions on the account that owns the boxes.
  */
-export const main = lex.permissionSet("com.example.authManageBoxes", {
+export const main = /* @__PURE__ */ lex.permissionSet("com.example.authManageBoxes", {
   description: "For sessions on the account that owns the boxes.",
   title: "Manage boxes",
   "title:lang": { de: "Kisten verwalten" },
@@ -692,7 +810,7 @@ import * as lex from "@saeris/valicon";
 /**
  * A shared box of items.
  */
-export const main = lex.space("com.example.box", {
+export const main = /* @__PURE__ */ lex.space("com.example.box", {
   description: "A shared box of items.",
   key: "any",
   title: "Box",

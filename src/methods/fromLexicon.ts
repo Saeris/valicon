@@ -31,6 +31,11 @@ export interface FromLexiconConfig extends BuildConfig {
 const LINE_WIDTH = 80;
 
 /**
+ * The annotation that marks a call as free of side effects, printed before every call so that a bundler can drop the schemas a consumer does not import. Valibot and Valicon mark their functions with `@__NO_SIDE_EFFECTS__`, but esbuild does not act on that marker, Rolldown kept most generated schemas despite it, and no bundler can see it when `valibot` is external.
+ */
+const PURE = "/* @__PURE__ */ ";
+
+/**
  * The names a generated module cannot declare. A module is strict mode code, so on top of the `ReservedWord` list of ECMA-262 §12.7.2 it rejects the names §13.1.1 forbids in strict mode code: `implements`, `interface`, `let`, `package`, `private`, `protected`, `public`, `static` and `yield` as identifiers, and `arguments` and `eval` as bindings. `await` is a `ReservedWord` that §13.1.1 also forbids in a module.
  */
 const RESERVED = new Set([
@@ -156,10 +161,10 @@ function print(expr: Expr, indent: number): string {
     }
     case "local": {
       const name = toIdentifier(expr.name);
-      return expr.lazy ? `v.lazy(() => ${name})` : name;
+      return expr.lazy ? `${PURE}v.lazy(() => ${name})` : name;
     }
     case "external": {
-      return `v.lazy(() => ${toImportAlias(expr.nsid)}.${toIdentifier(expr.name)})`;
+      return `${PURE}v.lazy(() => ${toImportAlias(expr.nsid)}.${toIdentifier(expr.name)})`;
     }
     case "array": {
       const items = expr.items.map((item) => print(item, indent + 1));
@@ -183,8 +188,9 @@ function print(expr: Expr, indent: number): string {
       return `{\n${entries.map((entry) => inner + entry).join(",\n")}\n${pad}}`;
     }
     case "call": {
+      const callee = `${PURE}${expr.callee}`;
       const args = expr.args.map((arg) => print(arg, indent + 1));
-      const inline = `${expr.callee}(${args.join(", ")})`;
+      const inline = `${callee}(${args.join(", ")})`;
       if (fits(inline, indent) || args.length === 0) {
         return inline;
       }
@@ -195,11 +201,11 @@ function print(expr: Expr, indent: number): string {
       if (
         (last.kind === "object" || last.kind === "array") &&
         head.every((arg) => !arg.includes("\n")) &&
-        fits(`${expr.callee}(${[...head, "{"].join(", ")}`, indent)
+        fits(`${callee}(${[...head, "{"].join(", ")}`, indent)
       ) {
-        return `${expr.callee}(${[...head, print(last, indent)].join(", ")})`;
+        return `${callee}(${[...head, print(last, indent)].join(", ")})`;
       }
-      return `${expr.callee}(\n${args.map((arg) => inner + arg).join(",\n")}\n${pad})`;
+      return `${callee}(\n${args.map((arg) => inner + arg).join(",\n")}\n${pad})`;
     }
     /* istanbul ignore next */
     default: {

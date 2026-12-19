@@ -1,8 +1,12 @@
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { rolldown } from "vite/rolldown";
 import { describe, expect, it } from "vite-plus/test";
 import postJson from "../../__tests__/fixtures/lexicons/app.bsky.feed.post.json" with { type: "json" };
-import { readLexiconFixture } from "../../__tests__/fixtures/lexicons.js";
+import {
+  readLexiconFixture,
+  readLexiconFixtures
+} from "../../__tests__/fixtures/lexicons.js";
 import {
   authManageBoxes,
   box,
@@ -126,7 +130,7 @@ describe("fromLexicon", () => {
     // Spaces alpha documents have to generate like any other, so a protocol built on them can commit its schemas.
     expect(fromLexicon(box)).toMatchSnapshot();
     expect(fromLexicon(pointer)).toContain(
-      "space: v.pipe(v.string(), lex.spaceRef())"
+      "space: /* @__PURE__ */ v.pipe(\n    /* @__PURE__ */ v.string(),\n    /* @__PURE__ */ lex.spaceRef()\n  )"
     );
     // A document written for `@atproto/lexicon` 0.7 may leave out the `key` that `space()` now requires. Generating it must not fail the whole folder: the missing key shows up as a type error in the generated module instead.
     expect(
@@ -136,7 +140,7 @@ describe("fromLexicon", () => {
         defs: { main: { type: "space", collections: [] } }
       })
     ).toContain(
-      'export const main = lex.space("com.example.bare", { collections: [] });'
+      'export const main = /* @__PURE__ */ lex.space("com.example.bare", { collections: [] });'
     );
   });
 
@@ -169,11 +173,81 @@ describe("fromLexicon", () => {
           }
         }
       })
-    ).toContain('export const main = lex.permissionSet("com.example.authX", {');
+    ).toContain(
+      'export const main = /* @__PURE__ */ lex.permissionSet("com.example.authX", {'
+    );
   });
 
   it("should quote property names that are not identifiers", () => {
     expect(fromLexicon(kitchenSink)).toContain('"content-type": ');
+  });
+
+  it("should mark every call as pure, directly before the call", () => {
+    // A bundler only drops an unused schema when every call that builds it is marked pure, and only reads an annotation that sits directly before the call it marks, so every call in every module is checked rather than that the text appears somewhere. The modules must still parse with the annotations in place.
+    for (const doc of readLexiconFixtures()) {
+      const code = fromLexicon(doc);
+      const source = ts.createSourceFile(
+        `${doc.id}.ts`,
+        code,
+        ts.ScriptTarget.Latest,
+        true
+      );
+      const unmarked: string[] = [];
+      const visit = (node: ts.Node): void => {
+        if (ts.isCallExpression(node)) {
+          const trivia = code.slice(node.getFullStart(), node.getStart(source));
+          if (!trivia.trimEnd().endsWith("/* @__PURE__ */")) {
+            unmarked.push(node.getText(source));
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(source);
+      expect(unmarked).toStrictEqual([]);
+      expect(
+        ts.transpileModule(code, { reportDiagnostics: true }).diagnostics
+      ).toStrictEqual([]);
+    }
+  });
+
+  it("should let a bundler drop the definitions a consumer does not import", async () => {
+    // Without the annotations a bundler kept every definition of a generated module that was imported at all. Valibot's and Valicon's own `@__NO_SIDE_EFFECTS__` markers are out of its sight when they are external, as here, and esbuild does not act on them even when they are not.
+    const modules: Record<string, string> = {
+      "entry.js": 'export { main } from "./com.example.shaken.js";',
+      "com.example.shaken.js": fromLexicon({
+        lexicon: 1,
+        id: "com.example.shaken",
+        defs: {
+          main: {
+            type: "object",
+            properties: { text: { type: "string", maxLength: 64 } }
+          },
+          unused: {
+            type: "object",
+            properties: { at: { type: "string", format: "datetime" } }
+          }
+        }
+      })
+    };
+    const bundle = await rolldown({
+      input: "entry.js",
+      external: ["valibot", "@saeris/valicon"],
+      plugins: [
+        {
+          name: "generated-modules",
+          resolveId: (id) => {
+            const name = id.replace(/^\.\//u, "");
+            return name in modules ? name : null;
+          },
+          load: (id) => modules[id] ?? null
+        }
+      ]
+    });
+    const { output } = await bundle.generate({ format: "esm" });
+    const code = output[0].code;
+    expect(code).toContain('"com.example.shaken"');
+    expect(code).not.toContain('"com.example.shaken#unused"');
+    expect(code).not.toContain("datetime");
   });
 
   it("should use strict objects for anonymous objects when asked", () => {
@@ -341,9 +415,9 @@ describe("fromLexicon", () => {
     const config = { valiconImport: "../../index.js" };
     const generated = fromLexicon(reserved, config);
     expect(generated).toContain("export const _public = ");
-    expect(generated).toContain("public: v.optional(_public)");
+    expect(generated).toContain("public: /* @__PURE__ */ v.optional(_public)");
     expect(fromLexicon(user, config)).toContain(
-      "public: v.optional(v.lazy(() => ComExampleReserved._public))"
+      "v.lazy(() => ComExampleReserved._public)"
     );
     expect(
       typeCheck({
