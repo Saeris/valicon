@@ -130,6 +130,7 @@ export const TID_REGEX =
 /**
  * [URI](https://atproto.com/specs/lexicon#uri) regex. Matches any RFC 3986
  * style URI: a scheme, an optional `//`, and a non-empty body with no
- * whitespace.
+ * whitespace. The scheme is an ASCII letter followed by letters, digits, `+`,
+ * `-` and `.`, as RFC 3986 §3.1 defines it.
  */
-export const URI_REGEX = /^\w+:(?:\/\/)?[^\s/][^\s]*$/u;
+export const URI_REGEX = /^[A-Za-z][A-Za-z0-9+.-]*:(?:\/\/)?[^\s/][^\s]*$/u;

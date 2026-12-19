@@ -30,11 +30,25 @@ describe("datetime", () => {
   });
 
   describe("should reject semantically invalid interop datetimes", () => {
-    // These match the grammar but describe impossible instants, such as a
-    // 13th month. Only parsing the value catches them.
+    // These describe impossible instants. The grammar already rejects most of them, such as a 13th month, but a day `00` matches it and only parsing the value catches it.
     it.each(readInteropFixture("datetime_parse_invalid"))("%s", (value) => {
       expect(v.safeParse(schema, value).success).toBe(false);
     });
+  });
+
+  it("should give the verdicts of @atproto/syntax where parsing decides", () => {
+    // The spec says implementations "should" check that a datetime's semantics are valid, and the interop files only test fields the grammar already bounds, so Valicon follows the reference: `@atproto/syntax` 0.8.0 parses the value with `Date`, which rolls a day past the end of its month into the next month. Rejecting these would make Valicon refuse records the reference implementation writes and accepts.
+    for (const value of [
+      "2024-02-30T00:00:00Z",
+      "2023-02-29T00:00:00Z",
+      "2024-04-31T00:00:00Z"
+    ]) {
+      expect(v.safeParse(schema, value).success).toBe(true);
+    }
+    // `Date` cannot represent these, and the reference rejects them too: a leap second, and an offset that moves the instant past the year 9999.
+    for (const value of ["2016-12-31T23:59:60Z", "9999-12-31T23:59:00-00:01"]) {
+      expect(v.safeParse(schema, value).success).toBe(false);
+    }
   });
 
   it("should accept the output of toISOString", () => {

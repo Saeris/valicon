@@ -78,7 +78,7 @@ function isDatetime(input: string): boolean {
   ) {
     return false;
   }
-  // Parsing catches what the regex cannot, such as February 30th.
+  // Parsing catches what the regex cannot: a day `00`, a leap second, and an offset that moves the instant out of range. It rolls a day past the end of its month, such as February 30th, over into the next month instead of rejecting it, as in `@atproto/syntax`.
   const year = new Date(input).getUTCFullYear();
   return year >= 0 && year <= 9999;
 }
@@ -93,9 +93,7 @@ function isDatetime(input: string): boolean {
  * `Date.prototype.toISOString()` produces, such as
  * `2024-01-15T12:30:00.000Z`. This is the Lexicon `datetime` string format.
  *
- * Hint: Lowercase `z`, the `-00:00` offset, missing timezones and years
- * outside `0000` to `9999` are rejected. The value is also parsed to reject
- * impossible dates such as a 13th month.
+ * Hint: Lowercase `z`, the `-00:00` offset, missing timezones and fields out of range, such as a 13th month or a 25th hour, are rejected. The value is also parsed, as `@atproto/syntax` does, which rejects a day `00`, a leap second (`:60`) and an offset that moves the instant outside the years `0000` to `9999`. A day past the end of its month, such as `2024-02-30`, is accepted, as it is by `@atproto/syntax` and `@atproto/lexicon`, because parsing rolls it over into the next month.
  *
  * @returns A datetime action.
  */
@@ -114,9 +112,7 @@ export function datetime<TInput extends string>(): DatetimeAction<
  * `Date.prototype.toISOString()` produces, such as
  * `2024-01-15T12:30:00.000Z`. This is the Lexicon `datetime` string format.
  *
- * Hint: Lowercase `z`, the `-00:00` offset, missing timezones and years
- * outside `0000` to `9999` are rejected. The value is also parsed to reject
- * impossible dates such as a 13th month.
+ * Hint: Lowercase `z`, the `-00:00` offset, missing timezones and fields out of range, such as a 13th month or a 25th hour, are rejected. The value is also parsed, as `@atproto/syntax` does, which rejects a day `00`, a leap second (`:60`) and an offset that moves the instant outside the years `0000` to `9999`. A day past the end of its month, such as `2024-02-30`, is accepted, as it is by `@atproto/syntax` and `@atproto/lexicon`, because parsing rolls it over into the next month.
  *
  * @param message The error message.
  *
