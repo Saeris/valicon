@@ -273,7 +273,7 @@ describe("compileLexicon", () => {
       doc
     ])
   )("should compile the published permission set %s", (nsid, doc) => {
-    // Permission sets in the wild use `rpc`, `repo` and Spaces alpha `space` permissions with resource-specific fields. Every field has to survive compilation, or an app reading the descriptor would request less, or more, than the set declares.
+    // Permission sets in the wild use `rpc`, `repo` and Spaces beta `space` permissions with resource-specific fields. Every field has to survive compilation, or an app reading the descriptor would request less, or more, than the set declares.
     const { main } = compileLexicon(doc);
     const { type, ...declared } = doc.defs.main!;
     expect(type).toBe("permission-set");

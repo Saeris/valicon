@@ -127,7 +127,7 @@ describe("fromLexicon", () => {
   );
 
   it("should generate space type declarations and space references", () => {
-    // Spaces alpha documents have to generate like any other, so a protocol built on them can commit its schemas.
+    // Spaces beta documents have to generate like any other, so a protocol built on them can commit its schemas.
     expect(fromLexicon(box)).toMatchSnapshot();
     expect(fromLexicon(pointer)).toContain(
       "space: /* @__PURE__ */ v.pipe(\n    /* @__PURE__ */ v.string(),\n    /* @__PURE__ */ lex.spaceRef()\n  )"

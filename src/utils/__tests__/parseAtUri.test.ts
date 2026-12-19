@@ -18,7 +18,7 @@ describe("parseAtUri", () => {
   });
 
   it("should split a space URI into its parts", () => {
-    // `authority` is the space's authority, as in the alpha's `@atproto/syntax`. The record parts keep the names they have in an `at://` URI, so code reading `collection` and `rkey` works for both forms.
+    // `authority` is the space's authority, as in `@atproto/syntax` 0.8.0. The record parts keep the names they have in an `at://` URI, so code reading `collection` and `rkey` works for both forms.
     expect(
       parseAtUri("at:space/did:example:bob/com.example.box/default")
     ).toStrictEqual({

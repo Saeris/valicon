@@ -72,7 +72,7 @@ describe("atUri", () => {
   );
 
   describe("space URIs", () => {
-    // The atproto Spaces alpha addresses permissioned data as `at:space/{authority}/{type}/{key}[/{author}/{collection}/{rkey}]`, and its `at-uri` format accepts these alongside `at://` URIs. Lexicons already rely on that, so rejecting them fails records the reference implementation accepts.
+    // The atproto Spaces beta addresses permissioned data as `at:space/{authority}/{type}/{key}[/{author}/{collection}/{rkey}]`, and its `at-uri` format accepts these alongside `at://` URIs. Lexicons already rely on that, so rejecting them fails records the reference implementation accepts.
     const space = "at:space/did:example:bob/com.example.box/default";
     const record = `${space}/did:example:alice/com.example.item/3jzfcijpj2z2a`;
 
@@ -109,10 +109,37 @@ describe("atUri", () => {
       `${space}?x=1`,
       `${space}#text`,
       `${space}#/%E0`,
-      // The spaces alpha form, which the alpha itself only accepts outside strict validation.
+      // The form the Spaces alpha used, which the alpha only accepted outside strict validation and the beta does not accept at all.
       "at://did:example:bob/space/com.example.box/default"
     ])("should reject %s", (value) => {
       expect(v.safeParse(schema, value).success).toBe(false);
+    });
+
+    // The space URI cases of `packages/syntax/tests/aturi-string.test.ts` in bluesky-social/atproto at c359beb, the tests of `@atproto/syntax` 0.8.0, with its verdicts in strict mode, the mode Lexicon validation uses. They pin Valicon to the beta's reference implementation, so a change to either shows up here.
+    const reference = "at:space/did:plc:asdf123/com.example.group/default";
+    it.each([
+      [reference, true],
+      [`${reference}/did:plc:user1/com.atproto.feed.post/abc123`, true],
+      [`${reference}#/frag`, true],
+      ["at:space", false],
+      ["at:space/did:plc:asdf123", false],
+      ["at:space/did:plc:asdf123/com.example.group", false],
+      ["at:space/did:plc:asdf123/short/default", false],
+      ["at:space/user.bsky.social/com.example.group/default", false],
+      ["at:space//did:plc:asdf123/com.example.group/default", false],
+      [`${reference}/user.bsky.social/com.atproto.feed.post/abc123`, false],
+      [`${reference}/did:plc:user1`, false],
+      [`${reference}/did:plc:user1/com.atproto.feed.post`, false],
+      [`${reference}/did:plc:user1/com.atproto.feed.post/abc123/extra`, false],
+      [`${reference}/did:plc:user1/short/abc123`, false],
+      [`${reference}#`, false],
+      ["at://did:plc:asdf123/space/com.example.group/default", false],
+      ["at:space/did:plc:asdf123/com.example.group/..", false],
+      [`${reference}/did:plc:user1/com.atproto.feed.post/%%%`, false],
+      [`${reference}?foo=bar`, false],
+      [`${reference}/`, false]
+    ])("should give %s the reference verdict %s", (value, valid) => {
+      expect(v.safeParse(schema, value).success).toBe(valid);
     });
   });
 });

@@ -51,7 +51,7 @@ export interface PermissionSetDefinition extends PermissionSetConfig {
 /**
  * Creates a [permission set](https://atproto.com/specs/permission) definition.
  *
- * A permission set bundles OAuth permissions under an NSID such as `com.example.authManage`, which a client requests with an `include:com.example.authManage` scope instead of listing each permission. Each permission names a `resource` (`repo`, `rpc` or, in the Spaces alpha, `space`) and that resource's parameters, such as `collection`, `action`, `lxm` or `inheritAud`. It is always the `main` definition of its document.
+ * A permission set bundles OAuth permissions under an NSID such as `com.example.authManage`, which a client requests with an `include:com.example.authManage` scope instead of listing each permission. Each permission names a `resource` (`repo`, `rpc` or, in the Spaces beta, `space`) and that resource's parameters, such as `collection`, `action`, `lxm` or `inheritAud`. It is always the `main` definition of its document.
  *
  * Hint: Definitions are plain descriptors, not Valibot schemas. They exist so that `toLexicon()` can emit a complete Lexicon document. Permissions are passed through as written: the authorization server decides which resources and parameters it accepts.
  *

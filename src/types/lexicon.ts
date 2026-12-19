@@ -283,9 +283,9 @@ export interface LexRecord {
 }
 
 /**
- * Lexicon `space` type, from the atproto Spaces alpha. Declares a kind of permissioned space and the record collections recommended for it. `key` is the recommended space key scheme, written like a record key scheme, and `title:lang` holds translations of `title` keyed by language tag.
+ * Lexicon `space` type, from the atproto Spaces beta. Declares a kind of permissioned space and the record collections recommended for it. `key` is the recommended space key scheme, written like a record key scheme, and `title:lang` holds translations of `title` keyed by language tag.
  *
- * Hint: `key` is optional here so that documents written for `@atproto/lexicon` 0.7, which treats it as optional, can still be read. `@atproto/lex-document` 0.2.0 and the Spaces field guide require it, and so does `space()`.
+ * Hint: `key` is optional here so that documents written for `@atproto/lexicon` 0.7, which treats it as optional, can still be read. `@atproto/lex-document` 0.2.2 and the Spaces proposal require it, and so does `space()`.
  */
 export interface LexSpace {
   readonly type: "space";
@@ -297,7 +297,7 @@ export interface LexSpace {
 }
 
 /**
- * A permission within a permission set. `resource` names the kind of permission, such as `repo`, `rpc` or the Spaces alpha's `space`, and every other field is a parameter of that resource, such as `collection`, `action`, `lxm`, `aud` or `inheritAud`.
+ * A permission within a permission set. `resource` names the kind of permission, such as `repo`, `rpc` or the Spaces beta's `space`, and every other field is a parameter of that resource, such as `collection`, `action`, `lxm`, `aud` or `inheritAud`.
  *
  * Hint: As in `@atproto/lexicon`, the parameters are open: any string, integer or boolean, or an array of them. What each resource accepts is decided by the authorization server (`@atproto/oauth-scopes`), not by the Lexicon document.
  */
