@@ -31,6 +31,8 @@ const cid = (seed) => {
   }
   return `bafyrei${"abcdefgh"[seed % 8]}${digest}a`;
 };
+// A blob ref needs the raw codec, whose CIDs start with `bafkrei`; records and commits are dag-cbor.
+const blobCid = (seed) => cid(seed).replace("bafyrei", "bafkrei");
 const did = (seed) =>
   `did:plc:${"abcdefghijklmnopqrstuvwxyz234567".slice(seed % 8, (seed % 8) + 24)}`;
 const uri = (seed) =>
@@ -58,7 +60,7 @@ const posts = Array.from({ length: 64 }, (_, index) => {
         {
           image: {
             $type: "blob",
-            ref: { $link: cid(index) },
+            ref: { $link: blobCid(index) },
             mimeType: "image/png",
             size: 1000 + index
           },
