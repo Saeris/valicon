@@ -1,3 +1,4 @@
+import { lexiconDocumentSchema } from "@atproto/lex-document";
 import { describe, expect, it, vi } from "vite-plus/test";
 import * as v from "valibot";
 import { readLexiconFixture } from "../../__tests__/fixtures/lexicons.js";
@@ -300,6 +301,84 @@ describe("toLexicon", () => {
       );
     }
   });
+
+  it.each([
+    "tid",
+    "nsid",
+    "any",
+    "literal:self",
+    "literal:a",
+    "literal:Az09._~:-",
+    "literal:...",
+    "literal:literal:self",
+    `literal:${"x".repeat(512)}`,
+    `literal:${"x".repeat(513)}`,
+    "literal:",
+    "literal:.",
+    "literal:..",
+    "literal:a b",
+    "literal:a/b",
+    "literal:é",
+    "literal:self\n",
+    "literal: self",
+    "Literal:self",
+    "literal",
+    "self",
+    "TID",
+    "tid ",
+    "cid"
+  ])(
+    "should accept the key scheme %j exactly when the reference does",
+    (scheme) => {
+      // The type `literal:${string}` admits values that are not record keys, and a compiled document can hold any string. `@atproto/lex-document` rejects the whole document for either, so writing one produces a Lexicon that current atproto tooling cannot load.
+      const key = scheme as "any";
+      const shape = { lexicon: 1, id: "com.example.thing" };
+      const recordDef = {
+        type: "record",
+        key,
+        record: {
+          type: "object",
+          required: ["name"],
+          properties: { name: { type: "string" } }
+        }
+      };
+      const spaceDef = { type: "space", key, collections: [] };
+      const { success } = lexiconDocumentSchema.safeParse({
+        ...shape,
+        defs: { main: recordDef }
+      });
+      expect(
+        lexiconDocumentSchema.safeParse({ ...shape, defs: { main: spaceDef } })
+          .success
+      ).toBe(success);
+
+      for (const [type, definition, def] of [
+        [
+          "record",
+          record("com.example.thing", { name: v.string() }, { key }),
+          recordDef
+        ],
+        [
+          "space",
+          space("com.example.thing", { key, collections: [] }),
+          spaceDef
+        ]
+      ] as const) {
+        if (success) {
+          expect(toLexicon(definition).defs.main).toStrictEqual(def);
+          continue;
+        }
+        expect(() => toLexicon(definition)).toThrow(
+          `The ${type} "com.example.thing" has the key ${JSON.stringify(scheme)}.`
+        );
+        // Asking to ignore errors still writes the rest of the definition, without a key nothing can read.
+        const { key: _, ...rest } = def;
+        expect(
+          toLexicon(definition, { errorMode: "ignore" }).defs.main
+        ).toStrictEqual(rest);
+      }
+    }
+  );
 
   it("should emit permission sets", () => {
     // A project that describes its permission sets in Valicon has to be able to publish them, and the document id comes from the permission set like it does from a record.

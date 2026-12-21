@@ -5,6 +5,50 @@ __metadata:
   version: 10
   cacheKey: 10
 
+"@atproto/lex-data@npm:^0.1.13":
+  version: 0.1.13
+  resolution: "@atproto/lex-data@npm:0.1.13"
+  dependencies:
+    multiformats: "npm:^13.0.0"
+    tslib: "npm:^2.8.1"
+    unicode-segmenter: "npm:^0.17.3"
+  checksum: 10/0a8eab0ef76a5f359b889e40eade6c17aa66cd72bf1c46c7b1d84d82d4322be98869111999a0ef8fee0d49b70fb6cac148c19bd2d79ab3b8e960080ad30d2d54
+  languageName: node
+  linkType: hard
+
+"@atproto/lex-document@npm:^0.2.2":
+  version: 0.2.2
+  resolution: "@atproto/lex-document@npm:0.2.2"
+  dependencies:
+    "@atproto/lex-data": "npm:^0.1.13"
+    "@atproto/lex-schema": "npm:^0.4.2"
+    tslib: "npm:^2.8.1"
+  checksum: 10/c422c2c45b24770e6f59ad644386fc8efd752cacd9941edecd8062a4d05b885ded3a141e7e50ae519155b6f2f482a766d38f45f900af4217663b1807d8d6364c
+  languageName: node
+  linkType: hard
+
+"@atproto/lex-schema@npm:^0.4.2":
+  version: 0.4.2
+  resolution: "@atproto/lex-schema@npm:0.4.2"
+  dependencies:
+    "@atproto/lex-data": "npm:^0.1.13"
+    "@atproto/syntax": "npm:^0.8.0"
+    "@standard-schema/spec": "npm:^1.1.0"
+    tslib: "npm:^2.8.1"
+  checksum: 10/6ca476570907b597334eca6c537627a07cbe14ac747c5621b09a141bab1bddf1097063040028792c27798c34ed0abcc5abad50298048f6955cadb53a9cc7d617
+  languageName: node
+  linkType: hard
+
+"@atproto/syntax@npm:^0.8.0":
+  version: 0.8.0
+  resolution: "@atproto/syntax@npm:0.8.0"
+  dependencies:
+    iso-datestring-validator: "npm:^2.2.2"
+    tslib: "npm:^2.8.1"
+  checksum: 10/df1ca2440468ed078a896dbbed9a7b73c0cbab8e86b5e6120e882dd06051951c5743f5752e76b985dd6a66804c485d142299e304706b98a963c5c6aa967d69ca
+  languageName: node
+  linkType: hard
+
 "@babel/code-frame@npm:^7.10.4":
   version: 7.29.7
   resolution: "@babel/code-frame@npm:7.29.7"
@@ -489,6 +533,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@saeris/valicon@workspace:."
   dependencies:
+    "@atproto/lex-document": "npm:^0.2.2"
     "@faker-js/faker": "npm:^10.6.0"
     "@saeris/configs": "npm:^1.7.0"
     "@types/node": "npm:^26.6.6"
@@ -511,6 +556,13 @@ __metadata:
       optional: true
   languageName: unknown
   linkType: soft
+
+"@standard-schema/spec@npm:^1.1.0":
+  version: 1.1.0
+  resolution: "@standard-schema/spec@npm:1.1.0"
+  checksum: 10/a209615c9e8b2ea535d7db0a5f6aa0f962fd4ab73ee86a46c100fb78116964af1f55a27c1794d4801e534a196794223daa25ff5135021e03c7828aa3d95e1763
+  languageName: node
+  linkType: hard
 
 "@testing-library/dom@npm:^10.4.2":
   version: 10.4.2
@@ -1624,6 +1676,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"iso-datestring-validator@npm:^2.2.2":
+  version: 2.2.2
+  resolution: "iso-datestring-validator@npm:2.2.2"
+  checksum: 10/68afe892e594e4340a9a050b96bc674dc458ba8b0c8bd552d7e7fe689137e1a9c85b82257d74b46310f3464fed9187ed51b3db698bc8ffe01a824776b11cfb44
+  languageName: node
+  linkType: hard
+
 "jose@npm:^6.1.3":
   version: 6.2.14
   resolution: "jose@npm:6.2.14"
@@ -1872,6 +1931,13 @@ __metadata:
   version: 2.1.3
   resolution: "ms@npm:2.1.3"
   checksum: 10/aa92de608021b242401676e35cfa5aa42dd70cbdc082b916da7fb925c542173e36bce97ea3e804923fe92c0ad991434e4a38327e15a1b5b5f945d66df615ae6d
+  languageName: node
+  linkType: hard
+
+"multiformats@npm:^13.0.0":
+  version: 13.4.2
+  resolution: "multiformats@npm:13.4.2"
+  checksum: 10/b7185ea58d452445350780f9f09bc869d55d74310d66b0fb2cd8c84aa37f31693e556cb801ffc82c14b04bd87691066d549e85400a15a2ed9f6dfc22431d4c5b
   languageName: node
   linkType: hard
 
@@ -2516,6 +2582,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tslib@npm:^2.8.1":
+  version: 2.9.1
+  resolution: "tslib@npm:2.9.1"
+  checksum: 10/20aa8c3282c88f8dd1bf0a62c5b1aa03b35998cbc6db4780f6e84d593ba4ffe232bd967916c6e0f96b9e5d719dade9e329d1b2cfede31043481d8fd13f10ca5f
+  languageName: node
+  linkType: hard
+
 "tsrs@npm:=7.1.0-beta.tsrs4":
   version: 7.1.0-beta.tsrs4
   resolution: "tsrs@npm:7.1.0-beta.tsrs4"
@@ -2594,6 +2667,13 @@ __metadata:
   version: 6.26.0
   resolution: "undici@npm:6.26.0"
   checksum: 10/a1715ee4304f58fecd61e0a8c3bd7064435cfbc98b3ec1414dba5e89de97d436b7e88dd094b06ff8440428bf36b56163fc88972118890826039865edf58bdfcf
+  languageName: node
+  linkType: hard
+
+"unicode-segmenter@npm:^0.17.3":
+  version: 0.17.3
+  resolution: "unicode-segmenter@npm:0.17.3"
+  checksum: 10/49b23ec4dac218a89eb61a53de0e9620c9c49429e1ea8389e9ac25ac289d9c255ff25b519110aee038d88c9dd1d7f7a0361eda70bfc63d70a95d91df89c1fa72
   languageName: node
   linkType: hard
 

@@ -143,6 +143,7 @@ A few Lexicon rules to keep in mind, all of which `toLexicon()` enforces with a 
 - String length limits count UTF-8 bytes and graphemes, so use `v.maxBytes()` and `v.maxGraphemes()`, not `v.maxLength()`.
 - There is no float type. Numbers need `v.integer()`.
 - Unions must be created with `lex.union()`, because Lexicon unions dispatch on `$type`.
+- The `key` of a record or space is `tid`, `nsid`, `any` or `literal:<value>`, and the value must itself be a valid record key: 1 to 512 letters, digits and `.-_:~`, other than `.` and `..`.
 
 ### Generating schemas from existing Lexicons
 

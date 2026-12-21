@@ -60,6 +60,7 @@
     }
   },
   "devDependencies": {
+    "@atproto/lex-document": "^0.2.2",
     "@faker-js/faker": "^10.6.0",
     "@saeris/configs": "^1.7.0",
     "@types/node": "^26.6.6",
