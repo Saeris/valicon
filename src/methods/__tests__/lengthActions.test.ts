@@ -42,9 +42,9 @@ function corpus(): string[] {
     }
   }
   // A fixed seed keeps the corpus, and so any failure, the same from run to run.
-  let seed = 0x9e_37_79_b9;
+  let seed = 0x9e3779b9;
   const random = (): number => {
-    seed = (seed + 0x6d_2b_79_f5) | 0;
+    seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
     return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
@@ -82,7 +82,7 @@ describe("length actions", () => {
       // Compiled Lexicons validate string lengths with these instead of Valibot's, so every result has to be the one Valibot would give, issues included, or a consumer reading `kind`, `expected`, `received` or `message` would see a different error.
       expect(STRINGS.length).toBeGreaterThan(1000);
       // The combining sequences must stay decomposed, or the corpus loses the graphemes longer than one code point.
-      expect(PIECES).toContain(String.fromCodePoint(0x65, 0x3_01));
+      expect(PIECES).toContain(String.fromCodePoint(0x65, 0x301));
       const mismatches: string[] = [];
       for (const limit of LIMITS) {
         const ours = v.pipe(v.string(), fast(limit));
