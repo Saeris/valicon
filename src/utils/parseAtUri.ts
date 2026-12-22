@@ -119,44 +119,19 @@ function withFragment(
 }
 
 /**
- * Splits the path of an AT URI, the part between the scheme and the fragment, into its parts.
- *
- * Hint: A query string is left in the part it follows, whose check then fails, because `?` is in none of their character sets.
- *
- * @param input The URI.
- * @param start The index the path starts at.
- * @param end The index the path ends at: the `#` of the fragment, or the end of the URI.
- *
- * @returns The parts, or `null` if the path has an empty part or a trailing slash.
- */
-function splitPath(input: string, start: number, end: number): string[] | null {
-  const segments: string[] = [];
-  for (let from = start; ;) {
-    const slash = input.indexOf("/", from);
-    const stop = slash === -1 || slash > end ? end : slash;
-    if (stop === from) {
-      return null;
-    }
-    segments.push(input.slice(from, stop));
-    if (stop === end) {
-      return segments;
-    }
-    from = stop + 1;
-  }
-}
-
-/**
  * Parses a space URI (`at:space/...`) in the restricted Lexicon form.
  *
- * @param input The string to parse.
- * @param hash The index of the `#` that starts the fragment, or `-1`.
+ * @param path The URI without its fragment.
+ * @param fragment The raw fragment, without the `#`.
  *
  * @returns The URI parts, or `null` if the input is not a valid space URI.
  */
-function parseSpaceUri(input: string, hash: number): AtUriParts | null {
-  const segments = splitPath(input, 9, hash === -1 ? input.length : hash);
+function parseSpaceUri(
+  path: string,
+  fragment: string | undefined
+): AtUriParts | null {
+  const segments = path.slice(9).split("/");
   if (
-    segments === null ||
     (segments.length !== 3 && segments.length !== 6) ||
     !isDid(segments[0]!) ||
     !isNsid(segments[1]!) ||
@@ -181,7 +156,7 @@ function parseSpaceUri(input: string, hash: number): AtUriParts | null {
     parts.collection = segments[4]!;
     parts.rkey = segments[5]!;
   }
-  return withFragment(parts, hash === -1 ? void 0 : input.slice(hash + 1));
+  return withFragment(parts, fragment);
 }
 
 /**
@@ -199,37 +174,40 @@ function parseSpaceUri(input: string, hash: number): AtUriParts | null {
  * @returns The URI parts, or `null` if the input is not a valid AT URI.
  */
 export function parseAtUri(input: string): AtUriParts | null {
-  // Every part is checked against a character set narrower than the one AT URIs allow, so the URI needs no separate check for invalid characters. Splitting at the separators is faster than matching a regex with named groups, which builds an object for the groups on every call.
+  // Every part is checked against a character set narrower than the one AT URIs allow, and none may be empty, so the URI needs no separate check for invalid characters, a query string or a trailing slash. Cutting the parts out at the separators is faster than matching a regex with named groups or collecting them in an array first.
   if (input.length > 8192) {
     return null;
   }
   const hash = input.indexOf("#");
-  if (input.startsWith("at:space/")) {
-    return parseSpaceUri(input, hash);
+  const path = hash === -1 ? input : input.slice(0, hash);
+  const fragment = hash === -1 ? void 0 : input.slice(hash + 1);
+  if (path.startsWith("at:space/")) {
+    return parseSpaceUri(path, fragment);
   }
-  if (!input.startsWith("at://")) {
+  if (!path.startsWith("at://")) {
     return null;
   }
-  const segments = splitPath(input, 5, hash === -1 ? input.length : hash);
-  if (
-    segments === null ||
-    segments.length > 3 ||
-    !isAtIdentifier(segments[0]!)
-  ) {
+  const first = path.indexOf("/", 5);
+  const second = first === -1 ? -1 : path.indexOf("/", first + 1);
+  const authority = path.slice(5, first === -1 ? void 0 : first);
+  if (!isAtIdentifier(authority)) {
     return null;
   }
-  const parts: MutableAtUriParts = { authority: segments[0]! };
-  if (segments.length > 1) {
-    if (!isNsid(segments[1]!)) {
+  const parts: MutableAtUriParts = { authority };
+  if (first !== -1) {
+    const collection = path.slice(first + 1, second === -1 ? void 0 : second);
+    if (!isNsid(collection)) {
       return null;
     }
-    parts.collection = segments[1]!;
+    parts.collection = collection;
   }
-  if (segments.length > 2) {
-    if (!isRecordKey(segments[2]!)) {
+  if (second !== -1) {
+    // A fourth part ends up here with its slash, which no record key can hold.
+    const rkey = path.slice(second + 1);
+    if (!isRecordKey(rkey)) {
       return null;
     }
-    parts.rkey = segments[2]!;
+    parts.rkey = rkey;
   }
-  return withFragment(parts, hash === -1 ? void 0 : input.slice(hash + 1));
+  return withFragment(parts, fragment);
 }
