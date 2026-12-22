@@ -1,20 +1,41 @@
 {
-  "createdAt": "2026-11-04T19:23:01.733Z",
+  "createdAt": "2026-12-21T22:24:41.526Z",
   "script": "bench/convert.bench.mjs",
   "findings": [
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|assertSatisfiable|enum",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "assertSatisfiable",
+      "summary": "LoadIC for property \"enum\" went megamorphic (19 recorded transitions)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|assertSatisfiable|default",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "assertSatisfiable",
+      "summary": "LoadIC for property \"default\" went megamorphic (19 recorded transitions)"
+    },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|type",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "typeExpr",
-      "summary": "LoadIC for property \"type\" went megamorphic (36 recorded transitions)"
+      "summary": "LoadIC for property \"type\" went megamorphic (35 recorded transitions)"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|wrapProperty|default",
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|const",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "wrapProperty",
-      "summary": "LoadIC for property \"default\" went megamorphic (21 recorded transitions)"
+      "functionName": "typeExpr",
+      "summary": "LoadIC for property \"const\" went megamorphic (16 recorded transitions)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|format",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "typeExpr",
+      "summary": "LoadIC for property \"format\" went megamorphic (722 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|minLength",
@@ -24,39 +45,11 @@
       "summary": "LoadIC for property \"minLength\" went megamorphic (18 recorded transitions)"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|knownValues",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "typeExpr",
-      "summary": "LoadIC for property \"knownValues\" went megamorphic (18 recorded transitions)"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|description",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "typeExpr",
-      "summary": "LoadIC for property \"description\" went megamorphic (18 recorded transitions)"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|enum",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "typeExpr",
-      "summary": "LoadIC for property \"enum\" went megamorphic (17 recorded transitions)"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|format",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "typeExpr",
-      "summary": "LoadIC for property \"format\" went megamorphic (17 recorded transitions)"
-    },
-    {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|maxLength",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "typeExpr",
-      "summary": "LoadIC for property \"maxLength\" went megamorphic (17 recorded transitions)"
+      "summary": "LoadIC for property \"maxLength\" went megamorphic (19 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|minGraphemes",
@@ -70,21 +63,28 @@
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "typeExpr",
-      "summary": "LoadIC for property \"maxGraphemes\" went megamorphic (17 recorded transitions)"
+      "summary": "LoadIC for property \"maxGraphemes\" went megamorphic (717 recorded transitions)"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|const",
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|knownValues",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "typeExpr",
-      "summary": "LoadIC for property \"const\" went megamorphic (16 recorded transitions)"
+      "summary": "LoadIC for property \"knownValues\" went megamorphic (18 recorded transitions)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|description",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "typeExpr",
+      "summary": "LoadIC for property \"description\" went megamorphic (16 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|defExpr|type",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "defExpr",
-      "summary": "LoadIC for property \"type\" went megamorphic (11 recorded transitions)"
+      "summary": "LoadIC for property \"type\" went megamorphic (9 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|fromLexicon|description",
@@ -150,6 +150,13 @@
       "summary": "StoreIC for property \"description\" went megamorphic (7 recorded transitions)"
     },
     {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|defaultArgs|default",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "defaultArgs",
+      "summary": "LoadIC for property \"default\" went megamorphic (6 recorded transitions)"
+    },
+    {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|evaluate|kind",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
@@ -164,10 +171,38 @@
       "summary": "StoreIC for property \"description\" went megamorphic (6 recorded transitions)"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|wrapProperty|type",
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|convertInlineWithDefault|default",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "wrapProperty",
+      "functionName": "convertInlineWithDefault",
+      "summary": "LoadIC for property \"default\" went megamorphic (6 recorded transitions)"
+    },
+    {
+      "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|object|accent,accentForeground,accentForegroundRGB,accentRGB,acceptsInteractions,action,active,actors,adultOnly,alt,aspectRatio,associatedProfiles,associatedRefs,author,avatar,b,background,backgroundRGB,blobs,blocked,blocks,blurs,bookmarkCount,bookmarked,by,byteEnd,byteStart,cid,collection,commit,contentMode,count,createdAt,creator,cts,debug,defaultSetting,description,descriptionFacets,detached,did,displayName,embed,embeddingDisabled,embeds,end,endedAt,event,exp,external,features,feedContext,foreground,foregroundRGB,fullsize,g,grandparentAuthor,handle,height,icon,identifier,image,images,index,indexedAt,item,items,knownLikers,labels,lang,like,likeCount,likers,lists,locales,logo,media,message,name,neg,notFound,opThreadPostCount,opThreadPostIndex,ops,parent,path,pinned,post,prev,prevData,publisher,quoteCount,r,readingTime,reason,rebase,record,replies,reply,replyCount,replyDisabled,repo,repost,repostCount,reqId,rev,rkey,root,rootAuthorLike,seq,severity,sig,since,source,src,start,startedAt,status,subscribers,subscriptionCount,tag,theme,threadContext,threadMuted,threadgate,thumb,thumbnail,time,title,tooBig,type,updatedAt,uri,val,validationStatus,value,values,ver,viewer,width",
+      "kind": "map-churn",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "object",
+      "summary": "205 map transitions created in one function (properties: width, height, uri, title, description, thumb, associatedRefs, external, … +132 more)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|assertTarget|type",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "assertTarget",
+      "summary": "LoadIC for property \"type\" went megamorphic (5 recorded transitions)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|assertSatisfiable|type",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "assertSatisfiable",
+      "summary": "LoadIC for property \"type\" went megamorphic (5 recorded transitions)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|defaultArgs|type",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "defaultArgs",
       "summary": "LoadIC for property \"type\" went megamorphic (5 recorded transitions)"
     },
     {
@@ -197,6 +232,13 @@
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "objectExpr",
       "summary": "LoadIC for property \"description\" went megamorphic (5 recorded transitions)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|print|kind",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "print",
+      "summary": "LoadIC for property \"kind\" went megamorphic (5 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|print|kind",
@@ -276,11 +318,18 @@
       "summary": "LoadIC for property \"description\" went megamorphic (3 recorded transitions)"
     },
     {
-      "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/dist/index.mjs||at-identifier,at-uri,atIdentifier,atUri,at_identifier,at_uri,blob,bytes,cid,cidLink,datetime,did,did_plc,did_web,handle,id,knownValues,language,nsid,procedure,query,record,record-key,recordKey,record_key,subscription,tid,token,union,unknown,uri",
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|convertDefinition|type",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "convertDefinition",
+      "summary": "LoadIC for property \"type\" went megamorphic (3 recorded transitions)"
+    },
+    {
+      "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/dist/index.mjs||array,at-identifier,at-uri,atIdentifier,atUri,at_identifier,at_uri,blob,boolean,bytes,cid,cidLink,datetime,defaultValue,description,did,did_plc,did_web,handle,id,integer,knownValues,language,literal,looseObject,maxBytes,maxGraphemes,maxLength,maxValue,minBytes,minGraphemes,minLength,minValue,nsid,nullable,nullish,number,object,optional,permissionSet,picklist,pipe,procedure,query,record,record-key,recordKey,record_key,space,space-ref,spaceRef,space_ref,strictObject,string,subscription,tid,token,union,unknown,uri",
       "kind": "map-churn",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "",
-      "summary": "54 map transitions created in one function (properties: atIdentifier, atUri, blob, bytes, cid, cidLink, datetime, did, … +23 more)"
+      "summary": "81 map transitions created in one function (properties: atIdentifier, atUri, blob, bytes, cid, cidLink, datetime, defaultValue, … +52 more)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|description",
@@ -290,17 +339,11 @@
       "summary": "LoadIC for property \"description\" went megamorphic (2 recorded transitions)"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs|getTypeName|$type",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs",
-      "functionName": "getTypeName",
-      "summary": "LoadIC for property \"$type\" went megamorphic (61 recorded transitions)"
-    },
-    {
-      "identity": "deopt-loop|file:///C:/GitHub/@saeris/valicon/dist/index.mjs||Insufficient type feedback for generic named access,wrong map",
-      "kind": "deopt-loop",
+      "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|record|$type,avatar,banner,createdAt,description,displayName,embed,entities,facets,joinedViaStarterPack,key,labels,langs,links,pinnedPost,pronouns,reply,subject,tags,text,via,website",
+      "kind": "map-churn",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "summary": "2 eager deopts at the same position (Insufficient type feedback for generic named access; wrong map)"
+      "functionName": "record",
+      "summary": "25 map transitions created in one function (properties: displayName, description, pronouns, website, avatar, banner, labels, joinedViaStarterPack, … +14 more)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|const",
@@ -317,11 +360,24 @@
       "summary": "LoadIC for property \"description\" went megamorphic (1 recorded transitions)"
     },
     {
+      "identity": "deopt-loop|file:///C:/GitHub/@saeris/valicon/dist/index.mjs||wrong map",
+      "kind": "deopt-loop",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "summary": "2 eager deopts at the same position (wrong map)"
+    },
+    {
       "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|convertString|description,format,knownValues,maxGraphemes,maxLength",
       "kind": "map-churn",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "convertString",
       "summary": "10 map transitions created in one function (properties: description, maxLength, knownValues, maxGraphemes, format)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs|getTypeName|$type",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs",
+      "functionName": "getTypeName",
+      "summary": "LoadIC for property \"$type\" went megamorphic (63 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|prop|kind",
@@ -338,32 +394,11 @@
       "summary": "7 map transitions created in one function (properties: properties, required, nullable)"
     },
     {
-      "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/bench/convert.bench.mjs||accent,accentForeground,accentForegroundRGB,accentRGB,accept,acceptsInteractions,account,action,active,actors,adultOnly,alt,aspectRatio,associatedProfiles,associatedRefs,author,avatar,b,background,backgroundRGB,banner,blobs,blocked,blockedAuthor,blockedPost,blocks,blurs,bookmarkCount,bookmarked,by,byteEnd,byteSlice,byteStart,cid,clickthroughAuthor,clickthroughEmbed,clickthroughItem,clickthroughReposter,closed,collection,colorRGB,commit,commitMeta,const,contentMode,contentModeUnspecified,contentModeVideo,count,create,createResult,createdAt,creator,cts,cursor,debug,default,defaultSetting,defs,delete,deleteResult,description,descriptionFacets,detached,did,displayName,embed,embeddingDisabled,embeds,encoding,end,endedAt,entities,entity,errors,event,exp,external,facets,features,feedContext,feedViewPost,foreground,foregroundRGB,format,fullsize,g,generatorView,generatorViewerState,grandparentAuthor,handle,height,icon,id,identifier,identity,image,images,index,indexedAt,info,input,interaction,interactionLike,interactionQuote,interactionReply,interactionRepost,interactionSeen,interactionShare,item,items,iterations,joinedViaStarterPack,key,knownLikers,knownValues,label,labelValue,labelValueDefinition,labelValueDefinitionStrings,labels,lang,langs,lexicon,like,likeCount,likers,link,links,lists,locales,logo,main,maxGraphemes,maxLength,maxSize,maximum,media,mention,message,minLength,minimum,name,neg,notFound,notFoundPost,nullable,opThreadPostCount,opThreadPostIndex,ops,output,parameters,parent,path,pinned,pinnedPost,post,postView,posts,prev,prevData,pronouns,properties,publisher,quoteCount,r,readingTime,reason,reasonPin,reasonRepost,rebase,record,ref,refs,replies,reply,replyCount,replyDisabled,replyRef,repo,repoOp,repost,repostCount,reqId,requestLess,requestMore,required,resolve,results,rev,rkey,root,rootAuthorLike,schema,selfLabel,selfLabels,seq,severity,sig,since,skeletonFeedPost,skeletonReasonPin,skeletonReasonRepost,source,src,start,startedAt,status,subject,subscribers,subscriptionCount,swapCommit,sync,tag,tags,text,textSlice,theme,threadContext,threadMuted,threadViewPost,threadgate,threadgateView,thumb,thumbnail,time,title,tooBig,type,update,updateResult,updatedAt,uri,uris,url,val,validate,validationStatus,value,values,ver,via,view,viewArticle,viewArticlePublication,viewArticlePublicationTheme,viewBlocked,viewDetached,viewExternal,viewExternalSource,viewExternalSourceTheme,viewGallery,viewGalleryImage,viewImage,viewLivestream,viewNotFound,viewRecord,viewer,viewerState,website,width,writes",
-      "kind": "map-churn",
-      "file": "file:///C:/GitHub/@saeris/valicon/bench/convert.bench.mjs",
-      "functionName": "",
-      "summary": "486 map transitions created in one function (properties: type, maxGraphemes, maxLength, description, format, accept, maxSize, refs, … +253 more)"
-    },
-    {
       "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|withDescription|description",
       "kind": "map-churn",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "withDescription",
       "summary": "3 map transitions created in one function (properties: description)"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs|getPipeItems|pipe",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs",
-      "functionName": "getPipeItems",
-      "summary": "LoadIC for property \"pipe\" went megamorphic (5 recorded transitions)"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs|isSchemaLike|type",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs",
-      "functionName": "isSchemaLike",
-      "summary": "LoadIC for property \"type\" went megamorphic (5 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|isCompiledDefinition|kind",
@@ -373,6 +408,20 @@
       "summary": "KeyedLoadIC for property \"kind\" went megamorphic (5 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
+      "identity": "map-churn|file:///C:/GitHub/@saeris/valicon/bench/convert.bench.mjs||accent,accentForeground,accentForegroundRGB,accentRGB,accept,acceptsInteractions,account,action,active,actors,adultOnly,alt,aspectRatio,associatedProfiles,associatedRefs,author,avatar,b,background,backgroundRGB,banner,blobs,blocked,blockedAuthor,blockedPost,blocks,blurs,bookmarkCount,bookmarked,by,byteEnd,byteSlice,byteStart,cid,clickthroughAuthor,clickthroughEmbed,clickthroughItem,clickthroughReposter,closed,collection,colorRGB,commit,commitMeta,const,contentMode,contentModeUnspecified,contentModeVideo,count,create,createResult,createdAt,creator,cts,cursor,debug,default,defaultSetting,defs,delete,deleteResult,description,descriptionFacets,detached,did,displayName,embed,embeddingDisabled,embeds,encoding,end,endedAt,entities,entity,errors,event,exp,external,facets,features,feedContext,feedViewPost,foreground,foregroundRGB,format,fullsize,g,generatorView,generatorViewerState,grandparentAuthor,handle,height,icon,id,identifier,identity,image,images,index,indexedAt,info,input,interaction,interactionLike,interactionQuote,interactionReply,interactionRepost,interactionSeen,interactionShare,item,items,iterations,joinedViaStarterPack,key,knownLikers,knownValues,label,labelValue,labelValueDefinition,labelValueDefinitionStrings,labels,lang,langs,lexicon,like,likeCount,likers,link,links,lists,locales,logo,main,maxGraphemes,maxLength,maxSize,maximum,media,mention,message,minLength,minimum,name,neg,notFound,notFoundPost,nullable,opThreadPostCount,opThreadPostIndex,ops,output,parameters,parent,path,pinned,pinnedPost,policy,post,postView,posts,prev,prevData,pronouns,properties,publisher,quoteCount,r,readingTime,reason,reasonPin,reasonRepost,rebase,record,ref,refs,replies,reply,replyCount,replyDisabled,replyRef,repo,repoOp,repost,repostCount,reqId,requestLess,requestMore,required,resolve,results,rev,rkey,root,rootAuthorLike,schema,selfLabel,selfLabels,seq,severity,sig,since,skeletonFeedPost,skeletonReasonPin,skeletonReasonRepost,skey,source,space,spaceType,src,start,startedAt,status,subject,subscribers,subscriptionCount,swapCommit,sync,tag,tags,text,textSlice,theme,threadContext,threadMuted,threadViewPost,threadgate,threadgateView,thumb,thumbnail,time,title,tooBig,type,update,updateResult,updatedAt,uri,uris,url,val,validate,validationStatus,value,values,ver,via,view,viewArticle,viewArticlePublication,viewArticlePublicationTheme,viewBlocked,viewDetached,viewExternal,viewExternalSource,viewExternalSourceTheme,viewGallery,viewGalleryImage,viewImage,viewLivestream,viewNotFound,viewRecord,viewer,viewerState,website,width,writes",
+      "kind": "map-churn",
+      "file": "file:///C:/GitHub/@saeris/valicon/bench/convert.bench.mjs",
+      "functionName": "",
+      "summary": "494 map transitions created in one function (properties: type, maxGraphemes, maxLength, description, format, accept, maxSize, refs, … +257 more)"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs|isSchemaLike|type",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs",
+      "functionName": "isSchemaLike",
+      "summary": "LoadIC for property \"type\" went megamorphic (6 recorded transitions)"
+    },
+    {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|isAction|type",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
@@ -380,11 +429,11 @@
       "summary": "KeyedLoadIC for property \"type\" went megamorphic (3 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.embed.images",
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs|getPipeItems|pipe",
       "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.embed.images\" went megamorphic (2 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs",
+      "functionName": "getPipeItems",
+      "summary": "LoadIC for property \"pipe\" went megamorphic (5 recorded transitions)"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|prop|minLength",
@@ -394,11 +443,11 @@
       "summary": "KeyedLoadIC for property \"minLength\" went megamorphic (2 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|refExpr|viewArticlePublication",
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|assertTarget|colorRGB",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "refExpr",
-      "summary": "KeyedLoadIC for property \"viewArticlePublication\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
+      "functionName": "assertTarget",
+      "summary": "KeyedLoadIC for property \"colorRGB\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|typeExpr|datetime",
@@ -415,139 +464,6 @@
       "summary": "KeyedLoadIC for property \"viewArticlePublication\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|resolve|com.atproto.label.defs",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "resolve",
-      "summary": "KeyedLoadIC for property \"com.atproto.label.defs\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|resolve|label",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "resolve",
-      "summary": "KeyedLoadIC for property \"label\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.embed.record",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.embed.record\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.embed.record",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedStoreIC for property \"app.bsky.embed.record\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.embed.recordWithMedia",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.embed.recordWithMedia\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.feed.defs",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.feed.defs\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.feed.getPosts",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.feed.getPosts\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.feed.post",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.feed.post\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.graph.follow",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.graph.follow\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.richtext.facet",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.richtext.facet\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|com.atproto.label.defs",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"com.atproto.label.defs\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|com.atproto.repo.applyWrites",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"com.atproto.repo.applyWrites\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|com.atproto.repo.createRecord",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"com.atproto.repo.createRecord\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|com.atproto.repo.defs",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"com.atproto.repo.defs\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|com.atproto.repo.strongRef",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"com.atproto.repo.strongRef\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|com.atproto.sync.subscribeRepos",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"com.atproto.sync.subscribeRepos\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.actor.profile",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.actor.profile\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.embed.defs",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.embed.defs\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|compileLexicons|app.bsky.embed.external",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
-      "functionName": "compileLexicons",
-      "summary": "KeyedLoadIC for property \"app.bsky.embed.external\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|fromLexicon|viewImage",
       "kind": "megamorphic-ic",
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
@@ -560,6 +476,13 @@
       "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
       "functionName": "prop",
       "summary": "KeyedLoadIC for property \"key\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|prop|objectDescription",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/index.mjs",
+      "functionName": "prop",
+      "summary": "KeyedLoadIC for property \"objectDescription\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/index.mjs|prop|maxLength",
@@ -618,18 +541,18 @@
       "summary": "KeyedLoadIC for property \"metadata\" went megamorphic (1 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs|getPipeItems|pipe",
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs|isSchemaLike|type",
       "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs",
-      "functionName": "getPipeItems",
-      "summary": "KeyedLoadIC for property \"pipe\" went megamorphic (5 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
-    },
-    {
-      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs|isSchemaLike|type",
-      "kind": "megamorphic-ic",
-      "file": "file:///C:/GitHub/@saeris/valicon/dist/union-Bw9UnzYn.mjs",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs",
       "functionName": "isSchemaLike",
       "summary": "KeyedLoadIC for property \"type\" went megamorphic (5 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
+    },
+    {
+      "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs|getPipeItems|pipe",
+      "kind": "megamorphic-ic",
+      "file": "file:///C:/GitHub/@saeris/valicon/dist/base32-B8PAezrO.mjs",
+      "functionName": "getPipeItems",
+      "summary": "KeyedLoadIC for property \"pipe\" went megamorphic (5 recorded transitions) — keyed/dynamic access, often inherent to generic dispatch"
     },
     {
       "identity": "megamorphic-ic|file:///C:/GitHub/@saeris/valicon/bench/convert.bench.mjs|observed.iterations|app.bsky.richtext.facet",
