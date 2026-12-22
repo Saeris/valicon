@@ -4,7 +4,7 @@
  * - `tid` names each record with a timestamp identifier (most common).
  * - `nsid` requires the key to be a valid NSID.
  * - `literal:<value>` means the collection holds a single record with a fixed
- *   key, almost always `literal:self`.
+ *   key, almost always `literal:self`. The value must be a valid record key, which the type cannot express; `toLexicon()` checks it.
  * - `any` allows any string that is a valid record key.
  */
 export type RecordKeyType = "any" | "nsid" | "tid" | `literal:${string}`;

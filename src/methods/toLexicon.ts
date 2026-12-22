@@ -1,5 +1,6 @@
 import { type GenericSchema, is, pipe, string } from "valibot";
 import { nsid as nsidAction } from "../actions/nsid.js";
+import { recordKey } from "../actions/recordKey.js";
 import type { PermissionSetDefinition } from "../definitions/permissionSet.js";
 import type { SpaceDefinition } from "../definitions/space.js";
 import type { XrpcDefinition } from "../definitions/xrpc.js";
@@ -221,7 +222,7 @@ function isObjectLike(schema: GenericSchema): schema is ObjectLikeSchema {
 }
 
 /**
- * Checks whether a string is a record key type.
+ * Checks whether a string is a record key type: `tid`, `nsid`, `any`, or `literal:` followed by a valid record key, as `@atproto/lex-document` requires.
  *
  * @param value The string to check.
  *
@@ -232,8 +233,36 @@ function isRecordKeyType(value: string): value is RecordKeyType {
     value === "tid" ||
     value === "nsid" ||
     value === "any" ||
-    value.startsWith("literal:")
+    (value.startsWith("literal:") &&
+      is(pipe(string(), recordKey()), value.slice(8)))
   );
+}
+
+/**
+ * Converts the key scheme of a record or space, which is left out when it is not one a Lexicon can have.
+ *
+ * @param key The key scheme.
+ * @param type The type of the definition, for the error message.
+ * @param context The conversion context.
+ *
+ * @returns The `key` property, if any.
+ */
+function convertKey(
+  key: unknown,
+  type: "record" | "space",
+  context: Context
+): { key?: RecordKeyType } {
+  if (key === void 0) {
+    return {};
+  }
+  if (typeof key === "string" && isRecordKeyType(key)) {
+    return { key };
+  }
+  handleError(
+    `The ${type} "${context.id}" has the key ${JSON.stringify(key)}. A key must be "tid", "nsid", "any" or "literal:<value>", where the value is a valid record key.`,
+    context.config
+  );
+  return {};
 }
 
 /**
@@ -1324,7 +1353,7 @@ function convertSpace(definition: SpaceDefinition, context: Context): LexSpace {
   return {
     type: "space",
     ...(definition.description ? { description: definition.description } : {}),
-    ...(definition.key ? { key: definition.key } : {}),
+    ...(definition.key ? convertKey(definition.key, "space", context) : {}),
     ...(definition.title ? { title: definition.title } : {}),
     ...(titles ? { "title:lang": { ...titles } } : {}),
     collections: [...definition.collections]
@@ -1392,7 +1421,7 @@ function convertDefinition(
     return {
       type: "record",
       ...(description === null ? {} : { description }),
-      ...(typeof key === "string" && isRecordKeyType(key) ? { key } : {}),
+      ...convertKey(key, "record", context),
       record: convertObject(
         base,
         typeof objectDescription === "string" ? objectDescription : null,
