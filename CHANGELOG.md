@@ -8,6 +8,15 @@
 
 
 
+
+## 0.8.0
+<sub>2026-12-22</sub>
+
+- [#27](https://github.com/Saeris/valicon/pull/27)  *(minor)* Thanks [@Saeris](https://github.com/Saeris)!
+  **Breaking:** `toLexicon()` now refuses a `record()` or `space()` whose `key` is a scheme `@atproto/lex-document` 0.2.2 rejects. A scheme is `tid`, `nsid`, `any`, or `literal:` followed by a valid record key (1 to 512 letters, digits and `.-_:~`, other than `.` and `..`). A value such as `literal:..` or `literal:a b` satisfies the TypeScript type and used to be written, and an unknown scheme on a record compiled from a document used to be dropped without a word. With `errorMode: "warn"` or `"ignore"` the definition is written without its key. A record with no `key` at all is still written as before.
+- [#28](https://github.com/Saeris/valicon/pull/28)  *(patch)* Thanks [@Saeris](https://github.com/Saeris)!
+  Speed up `atUri()` and `parseAtUri()` by another 12 to 16% on valid input, with the same verdicts and parts as before. The parts of an AT URI are now cut out one at a time and checked as they are found, instead of being collected in an array first.
+
 ## 0.7.0
 <sub>2026-12-19</sub>
 
